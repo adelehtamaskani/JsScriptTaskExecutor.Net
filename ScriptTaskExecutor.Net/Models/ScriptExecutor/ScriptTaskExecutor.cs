@@ -5,8 +5,48 @@ using ScriptTaskExecutor.Net.Models.DataTypes;
 
 namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 {
+    /// <summary>
+    /// Executes JavaScript scripts using the V8 engine with support for input/output variables and timeout control.
+    /// </summary>
+    /// <remarks>
+    /// This class provides a safe execution environment for JavaScript scripts with type checking for input/output variables
+    /// and execution timeout capabilities to prevent long-running scripts.
+    /// </remarks>
     public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger)
     {
+        /// <summary>
+        /// Executes a JavaScript script with specified input and output variables within a given timeout period.
+        /// </summary>
+        /// <param name="script">The JavaScript code to execute.</param>
+        /// <param name="inputVariables">
+        /// Dictionary of input variables where the key is the variable name and the value is a tuple 
+        /// containing the expected data type and default value.
+        /// </param>
+        /// <param name="outputVariables">
+        /// Dictionary of output variables where the key is the variable name and the value is the expected data type.
+        /// </param>
+        /// <param name="timeoutMs">Maximum execution time in milliseconds before the script is terminated.</param>
+        /// <returns>
+        /// A dictionary containing the output variables and their values after script execution.
+        /// </returns>
+        /// <exception cref="ScriptEngineException">
+        /// /// Thrown when there's an error in script execution or when an output variable is not found.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// Thrown when the script execution exceeds the specified timeout.
+        /// </exception>
+        /// <exception cref="Exception">
+        /// Thrown when there's a type mismatch between expected and actual variable types,
+        /// or when an unknown data type is specified.
+        /// </exception>
+        /// <remarks>
+        /// The method performs the following operations:
+        /// 1. Initializes input variables in the script engine with their default values
+        /// 2. Executes the script with the specified timeout
+        /// 3. Validates output variables against their expected types
+        /// 4. Handles null and undefined values appropriately
+        /// 5. Returns the output values or throws appropriate exceptions for errors
+        /// </remarks>
         public Dictionary<string, object?> ExecuteScript(
             string script,
             Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables,
