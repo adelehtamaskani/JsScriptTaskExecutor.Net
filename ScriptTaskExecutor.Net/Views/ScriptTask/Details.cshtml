@@ -1,0 +1,90 @@
+﻿@model ScriptTaskExecutor.Net.Models.Services.ScriptTasks.ScriptTaskDto
+
+@{
+    ViewData["Title"] = "Script Task Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (Model != null){
+    <h1>Script Task Details</h1>
+    <div>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-2">
+                <label asp-for="Name"></label>
+            </dt>
+            <dd class="col-sm-10">
+                @Model.Name
+            </dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">
+                <label asp-for="Statement"></label>
+            </dt>
+            <dd class="col-sm-10">
+                <pre>@Model.Statement</pre> <!-- Use <pre> to maintain line breaks -->
+            </dd>
+        </dl>
+    </div>
+
+    @if (Model.Variables.Any())
+    {
+        <h4>Variables</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th><label asp-for="Variables[0].Name"></label></th>
+                    <th><label asp-for="Variables[0].Type"></label></th>
+                    <th><label asp-for="Variables[0].DefaultValue"></label></th>
+                    <th><label asp-for="Variables[0].Input"></label></th>
+                    <th><label asp-for="Variables[0].Output"></label></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var variable in Model.Variables)
+                {
+                    <tr>
+                        <td>@variable.Name</td>
+                        <td>@variable.Type</td>
+                        <td>@variable.DefaultValue</td>
+                        <td>@(variable.Input ? "Yes" : "No")</td>
+                        <td>@(variable.Output ? "Yes" : "No")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No variables assigned to this script task.</p>
+    }
+
+    <div class="mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+}
+else{
+    <h2>No Script Task Found</h2>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+}
+
+<!-- Check if ViewBag.Failed is set and show message -->
+@if (ViewBag.Failed != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if ("@ViewBag.Failed" === "True") {
+                Swal.fire(
+                    'Failed!',
+                    "@ViewBag.Message",
+                    'warning'
+                ).then(function () {
+                    window.location.href = "@Url.Action("Index", "ScriptTask")";
+                });
+                
+            }
+        });
+    </script>
+}

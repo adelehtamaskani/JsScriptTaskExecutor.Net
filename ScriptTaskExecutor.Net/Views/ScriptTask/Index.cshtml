@@ -1,0 +1,122 @@
+﻿@using ScriptTaskExecutor.Net.Models.Services.ScriptTasks;
+@model List<ScriptTaskDto>
+
+@{
+    ViewData["Title"] = "ScriptTasks List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>ScriptTasks List</h1>
+<hr />
+<a asp-action="Create" class="btn btn-success">Create New</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Statement</th>
+            <th>Variables</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var task in Model)
+        {
+            <tr>
+                <td>@task.Name</td>
+                <td><pre>@task.Statement</pre></td>
+                <td>
+                    @if (task.Variables != null && task.Variables.Any())
+                    {
+                        foreach (var variable in task.Variables)
+                        {
+                            <span class="badge bg-secondary m-1">@variable.Name</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">No variables</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-primary">Details</a>
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-info">Edit</a>
+                    <button type="button" class="btn btn-danger" onclick="deleteScriptTask(@task.Id)">Delete</button>
+                    <a asp-action="Execute" asp-route-id="@task.Id" class="btn btn-info">Execute</a>
+
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts{
+    <script>
+        function deleteScriptTask(id){
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to delete the script task?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // If 'Yes' is clicked
+                    // Sending AJAX DELETE request to the server
+                    $.ajax({
+                        url: '/ScriptTask/Delete/' + id, 
+                        type: 'DELETE',
+                        success: function (response) {
+                            if (response.succeeded) {
+                                // Show success message
+                                Swal.fire(
+                                    'Success!',
+                                    response.message,
+                                    'success'
+                                ).then(function () {
+                                    window.location.href = "@Url.Action("Index", "ScriptTask")";
+                                });
+                            }
+                            else{
+                                Swal.fire(
+                                    'Failed!',
+                                    response.message,
+                                    'warning'
+                                );
+                            }
+                            
+                        },
+                        error: function (xhr, status, error) {
+                            // Handle error
+                            Swal.fire(
+                                'Error!',
+                                'An error occurred while trying to delete the Script Task.',
+                                'error'
+                            );
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}
+
+<!-- Check if ViewBag.Failed is set and show message -->
+@if (ViewBag.Failed != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if ("@ViewBag.Failed" === "True") {
+                Swal.fire(
+                    'Failed!',
+                    "@ViewBag.Message",
+                    'warning'
+                ).then(function () {
+                    window.location.href = "@Url.Action("Index", "Home")";
+                });
+
+            }
+        });
+    </script>
+}

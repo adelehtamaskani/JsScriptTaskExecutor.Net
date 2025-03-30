@@ -1,0 +1,155 @@
+﻿@model ScriptTaskExecutor.Net.Models.Services.ScriptTasks.ScriptTaskDto
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Create Script Task</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Name" class="control-label">ScriptTask Name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Statement" class="control-label">Statement</label>
+                <textarea asp-for="Statement" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Statement" class="text-danger"></span>
+            </div>
+
+            <h5>Variables</h5>
+            <button type="button" class="btn btn-secondary" onclick="addVariable()">Add Variable</button>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Default Value</th>
+                        <th>Type</th>
+                        <th>Input</th>
+                        <th>Output</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="variablesTable">
+                    @if (Model != null && Model.Variables != null && Model.Variables.Any())
+                    {
+                        @for (var i = 0; i < Model.Variables.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <input asp-for="Variables[i].Name" class="form-control" required />
+                                    <span class="text-danger field-validation-valid" data-valmsg-for="Variables[i].Name" data-valmsg-replace="true"></span>
+                                </td>
+                                <td><input asp-for="Variables[i].DefaultValue" class="form-control" /></td>
+                                <td>
+                                    <select asp-for="Variables[i].Type" class="form-control" required>
+                                        <option value="">-- Select Type --</option>
+                                        @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
+                                        {
+                                            <option value="@type">@type</option>
+                                        }
+                                    </select>
+                                    <span class="text-danger field-validation-valid" data-valmsg-for="Variables[i].Type" data-valmsg-replace="true"></span>
+                                </td>
+                                <td>
+                                    <input type="checkbox" asp-for="Variables[i].Input" value="true" onclick="this.previousElementSibling.value=this.checked ? 'true' : 'false'" />
+                                    <input type="hidden" asp-for="Variables[i].Input" value="false" />
+                                </td>
+                                <td>
+                                    <input type="checkbox" asp-for="Variables[i].Output" value="true" onclick="this.previousElementSibling.value=this.checked ? 'true' : 'false'" />
+                                    <input type="hidden" asp-for="Variables[i].Output" value="false" />
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeVariable(this)">Remove</button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    
+                </tbody>
+            </table>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-danger">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        function addVariable() {
+            let index = document.querySelectorAll("#variablesTable tr").length;
+            let row = `<tr>
+                        <td>
+                                <input name="Variables[${index}].Name" class="form-control" required />
+                                <span class="text-danger field-validation-valid" data-valmsg-for="Variables[${index}].Name" data-valmsg-replace="true"></span>
+                        </td>
+                            <td><input name="Variables[${index}].DefaultValue" class="form-control" /></td>
+                        <td>
+                                <select name="Variables[${index}].Type" class="form-control" required>
+                                <option value="">-- Select Type --</option>
+            @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
+            {
+                                    <option value="@type">@type</option>
+            }
+                            </select>
+                                <span class="text-danger field-validation-valid" data-valmsg-for="Variables[${index}].Type" data-valmsg-replace="true"></span>
+                        </td>
+                        <td>
+                            <input type="checkbox" name="Variables[${index}].Input" value="true" onclick="this.previousElementSibling.value=this.checked ? 'true' : 'false'" />
+                            <input type="hidden" name="Variables[${index}].Input" value="false" />
+                        </td>
+                        <td>
+                            <input type="checkbox" name="Variables[${index}].Output" value="true" onclick="this.previousElementSibling.value=this.checked ? 'true' : 'false'" />
+                            <input type="hidden" name="Variables[${index}].Output" value="false" />
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removeVariable(this)">Remove</button>
+                        </td>
+                    </tr>`;
+
+            document.getElementById("variablesTable").insertAdjacentHTML('beforeend', row);
+
+            // Re-run validation after adding new elements
+            $.validator.unobtrusive.parse(document);
+        }
+
+        function removeVariable(button) {
+            button.closest("tr").remove();
+        }
+    </script>
+}
+
+<!-- Check if ViewBag.Failed is set and show message -->
+@if (ViewBag.Failed != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if ("@ViewBag.Failed" === "False") {
+                Swal.fire(
+                    'Success!',
+                    "@ViewBag.Message",
+                    'success'
+                ).then(function () {
+                    window.location.href = "@Url.Action("Index", "ScriptTask")";
+                });
+            }
+            else {
+                Swal.fire({
+                    title:'Failed!',
+                    html: "@Html.Raw(ViewBag.Message)",
+                    icon:'warning'
+                });
+            }
+        });
+    </script>
+}
+
