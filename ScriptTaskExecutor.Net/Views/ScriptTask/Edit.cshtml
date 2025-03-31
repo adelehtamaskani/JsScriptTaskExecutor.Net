@@ -48,12 +48,12 @@
                             {
                                 <tr>
                                     <td>
-                                        <input asp-for="Variables[i].Name" class="form-control" required />
+                                        <input asp-for="Variables[i].Name" class="form-control" required style="width: 200px;" />
                                         <span class="text-danger field-validation-valid" data-valmsg-for="Variables[i].Name" data-valmsg-replace="true"></span>
                                     </td>
-                                    <td><input asp-for="Variables[i].DefaultValue" class="form-control" /></td>
+                                    <td><input asp-for="Variables[i].DefaultValue" class="form-control" style="width: 200px;" /></td>
                                     <td>
-                                        <select asp-for="Variables[i].Type" class="form-control" required>
+                                        <select asp-for="Variables[i].Type" class="form-control" required style="width: 200px;">
                                             <option value="">-- Select Type --</option>
                                             @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
                                             {
@@ -102,12 +102,12 @@ else
             let index = document.querySelectorAll("#variablesTable tr").length;
             let row = `<tr>
                                 <td>
-                                        <input name="Variables[${index}].Name" class="form-control" required />
+                                        <input name="Variables[${index}].Name" class="form-control" required style="width: 200px;"/>
                                         <span class="text-danger field-validation-valid" data-valmsg-for="Variables[${index}].Name" data-valmsg-replace="true"></span>
                                 </td>
-                                    <td><input name="Variables[${index}].DefaultValue" class="form-control" /></td>
+                                    <td><input name="Variables[${index}].DefaultValue" class="form-control" style="width: 200px;"/></td>
                                 <td>
-                                        <select name="Variables[${index}].Type" class="form-control" required>
+                                        <select name="Variables[${index}].Type" class="form-control" required style="width: 200px;">
                                         <option value="">-- Select Type --</option>
                     @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
                     {
