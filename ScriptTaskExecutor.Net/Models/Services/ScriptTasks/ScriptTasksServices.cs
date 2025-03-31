@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
 {
-    public class ScriptTasksServices(IDatabaseContext _context, ScriptExecutor.ScriptTaskExecutor _scriptTaskExecutor) : IScriptTasksServices
+    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor) : IScriptTasksServices
     {
         public async Task<Result> Add(ScriptTaskDto scriptTaskDto)
         {

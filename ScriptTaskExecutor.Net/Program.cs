@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ScriptTaskExecutor.Net.Contexts;
+using ScriptTaskExecutor.Net.Models.ScriptExecutor;
 using ScriptTaskExecutor.Net.Models.Services.ScriptTasks;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,7 +13,7 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IScriptTasksServices, ScriptTasksServices>();
-builder.Services.AddScoped<ScriptTaskExecutor.Net.Models.ScriptExecutor.ScriptTaskExecutor, ScriptTaskExecutor.Net.Models.ScriptExecutor.ScriptTaskExecutor>();
+builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Net.Models.ScriptExecutor.ScriptTaskExecutor>();
 
 
 var app = builder.Build();

@@ -22,44 +22,6 @@ namespace ScriptTaskExecutor.Net.Controllers
 
         public IActionResult Index()
         {
-            using (var engine = new V8ScriptEngine())
-            {
-                string javascriptCode = @"
-            function add(a, b) {
-                if(!isNaN(a) && !isNaN(b)){
-                    return a + b;
-                }
-                return 'Addition is only possible for numbers. Check your input parameters';
-                }
-            function stringManipulation(inputString){
-                return inputString.toLowerCase()+'\n'+ inputString.toUpperCase()+'\n String Length:'+inputString.length;
-                }
-                    ";
-
-                var inputString = "I am running JS in C# environment using V8 Engine.";
-                var stringfnCall = $"stringManipulation('{inputString}')";
-                var stringResult = engine.Evaluate(javascriptCode + stringfnCall);
-                Console.WriteLine($"stringResult : {stringResult}");
-
-                var mathfnCall1 = " add(2, 33);";
-                var mathfnCall12 = " add(2, '3');";
-                var mathResult = engine.Evaluate(javascriptCode + mathfnCall1);
-                Console.WriteLine($"\nmathResult1 : {mathResult}");
-                mathResult = engine.Evaluate(javascriptCode + mathfnCall12);
-                Console.WriteLine($"\nmathResult2 : {mathResult}");
-
-                engine.Script.input = 5;
-                engine.Script.message = "test";
-                string script = @"
-                    input = input * 2;
-                    message = message + ' Updated!';
-                    input
-                ";
-
-                var scriptResult = engine.Evaluate(script);
-                Console.WriteLine($"\nmathResult2 : {scriptResult}");
-
-            }
             return View();
         }
 
@@ -151,17 +113,6 @@ namespace ScriptTaskExecutor.Net.Controllers
                 // Pass the initial object to JavaScript
                 engine.Script.initialObject = dynamicObject;
 
-                // Define the JavaScript function that modifies the object
-            //    engine.Execute(@"
-            //    function modifyObject(obj) {
-            //        // Modify the object properties
-            //        obj.name = 'Bob';  // Change the name
-            //        obj.age = obj.age + 1;  // Increment the age
-            //        obj.country = 'Canada';  // Change the country
-            //        obj.city = 'Toronto';  // Add a new property
-            //        return obj;  // Return the modified object
-            //    }
-            //");
                 engine.Execute(@"
                 // Modify the object properties
                     initialObject.name = 'Bob';  // Change the name
@@ -194,9 +145,4 @@ namespace ScriptTaskExecutor.Net.Controllers
         }
     }
 
-    public class MyClass  // Example of a simple class to expose
-    {
-        public string Name { get; set; }
-        public int Value { get; set; }
-    }
 }

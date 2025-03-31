@@ -12,7 +12,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
     /// This class provides a safe execution environment for JavaScript scripts with type checking for input/output variables
     /// and execution timeout capabilities to prevent long-running scripts.
     /// </remarks>
-    public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger)
+    public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger): IScriptTaskExecutor
     {
         /// <summary>
         /// Executes a JavaScript script with specified input and output variables within a given timeout period.
