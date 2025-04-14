@@ -5,6 +5,12 @@ VisualStudioVersion = 17.10.35013.160
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptTaskExecutor.Net", "ScriptTaskExecutor.Net\ScriptTaskExecutor.Net.csproj", "{08845203-7EB7-4967-9F59-1FA5087AACCA}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Src", "Src", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{23187AF9-90AB-45C8-950A-B2CE61EB4295}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptTaskExecutor.Net.Test", "ScriptTaskExecutor.Net.Test\ScriptTaskExecutor.Net.Test.csproj", "{E080EEBA-61FE-4B83-857D-B3E684EE297F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,9 +21,17 @@ Global
 		{08845203-7EB7-4967-9F59-1FA5087AACCA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{08845203-7EB7-4967-9F59-1FA5087AACCA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{08845203-7EB7-4967-9F59-1FA5087AACCA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E080EEBA-61FE-4B83-857D-B3E684EE297F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E080EEBA-61FE-4B83-857D-B3E684EE297F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E080EEBA-61FE-4B83-857D-B3E684EE297F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E080EEBA-61FE-4B83-857D-B3E684EE297F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{08845203-7EB7-4967-9F59-1FA5087AACCA} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{E080EEBA-61FE-4B83-857D-B3E684EE297F} = {23187AF9-90AB-45C8-950A-B2CE61EB4295}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {4A334868-06FF-4564-9D1A-FA0F5FBC2C4E}
