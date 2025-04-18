@@ -51,7 +51,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             string script,
             Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables,
             Dictionary<string, DataTypesEnum> outputVariables,
-            int timeoutMs)
+            int timeoutMs=30)
         {
             var results = new Dictionary<string, object?>();
 

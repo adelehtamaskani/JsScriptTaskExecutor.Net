@@ -20,12 +20,38 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                         {"y", (DataTypesEnum.Int16, 1) },
                     }, OutputVariables = new Dictionary<string, DataTypesEnum>
                     {
+                        {"x", DataTypesEnum.Int16 },
                         {"z", DataTypesEnum.Int16 },
                     }, Outputs = new Dictionary<string, object?>
                     {
-                        {"z", 9 }
+                        {"x", 3 },
+                        {"z", 9 },
                     },
-                    TimeoutMs = 60,
+                }
+            };
+
+            yield return new object[]
+            {
+                new ScriptTaskExecutorDto
+                {
+                    Script = @"
+                        let x = Math.pow(base, exponent)
+                        let y = Math.sqrt(x)
+                        globalThis.x = x
+                        globalThis.y = y
+                    ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                    {
+                        {"base", (DataTypesEnum.Int16, 2) },
+                        {"exponent", (DataTypesEnum.Int16, 2) },
+                    }, OutputVariables = new Dictionary<string, DataTypesEnum>
+                    {
+                        {"x", DataTypesEnum.Int16 },
+                        {"y", DataTypesEnum.Int16 },
+                    }, Outputs = new Dictionary<string, object?>
+                    {
+                        {"x", 4 },
+                        {"y", 2 },
+                    },
                 }
             };
         }

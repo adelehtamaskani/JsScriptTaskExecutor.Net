@@ -83,7 +83,7 @@ namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
                     outputExecVariables.ToDictionary(
                         v => v.Name,
                         v => v.Type
-                    ), 60);
+                    ));
 
                 var scriptTaskDto = new ScriptTaskDto
                 {
