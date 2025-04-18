@@ -35,10 +35,8 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                 new ScriptTaskExecutorDto
                 {
                     Script = @"
-                        let x = Math.pow(base, exponent)
-                        let y = Math.sqrt(x)
-                        globalThis.x = x
-                        globalThis.y = y
+                        var x = Math.pow(base, exponent)
+                        var y = Math.sqrt(x)
                     ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
                     {
                         {"base", (DataTypesEnum.Int16, 2) },
