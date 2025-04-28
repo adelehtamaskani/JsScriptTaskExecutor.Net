@@ -8,6 +8,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             string script,
             Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables,
             Dictionary<string, DataTypesEnum> outputVariables,
+            List<string>? libraryFiles = null,
             int timeoutMs=30);
     }
 }

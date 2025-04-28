@@ -7,6 +7,7 @@ namespace ScriptTaskExecutor.Net.Models.MockData
     {
         public IEnumerator<object[]> GetEnumerator()
         {
+            // Example #1 : math expression
             yield return new object[]
             {
                 new ScriptTaskExecutorDto
@@ -30,6 +31,7 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                 }
             };
 
+            // Example #2 : math expression
             yield return new object[]
             {
                 new ScriptTaskExecutorDto
@@ -52,6 +54,29 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                     },
                 }
             };
+
+            // Example #1 : inject reusable script library
+            yield return new object[]
+            {
+                new ScriptTaskExecutorDto
+                {
+                    Script = @"
+                        formattedDate = dayjs().format('YYYY-MM-DD');
+                    ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                    {
+                    }, OutputVariables = new Dictionary<string, DataTypesEnum>
+                    {
+                        {"formattedDate", DataTypesEnum.String },
+                    }, Outputs = new Dictionary<string, object?>
+                    {
+                        {"formattedDate", DateTime.Now.ToString("YYYY-MM-DD") },
+                    },
+                    libraryFiles = new List<string>
+                    {
+                        "dayjs.min.js" // File names relative to the 'Libraries' folder
+                    },
+                }
+            };
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -67,5 +92,6 @@ namespace ScriptTaskExecutor.Net.Models.MockData
         public Dictionary<string, DataTypesEnum> OutputVariables {get;set;}
         public int TimeoutMs {get;set;}
         public Dictionary<string, object?> Outputs {get;set;}
+        public List<string>? libraryFiles { get; set; }
     }
 }

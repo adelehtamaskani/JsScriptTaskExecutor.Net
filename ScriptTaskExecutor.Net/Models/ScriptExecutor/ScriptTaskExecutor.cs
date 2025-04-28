@@ -12,10 +12,11 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
     /// This class provides a safe execution environment for JavaScript scripts with type checking for input/output variables
     /// and execution timeout capabilities to prevent long-running scripts.
     /// </remarks>
-    public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger): IScriptTaskExecutor
+    public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger, ScriptTaskSettings settings): IScriptTaskExecutor
     {
+        private readonly string _libraryFolderPath = settings.LibrariesPath;
         /// <summary>
-        /// Executes a JavaScript script with specified input and output variables within a given timeout period.
+        /// Executes JavaScript scripts using the V8 engine with support for input/output variables, library injection, and timeout control.
         /// </summary>
         /// <param name="script">The JavaScript code to execute.</param>
         /// <param name="inputVariables">
@@ -25,32 +26,40 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         /// <param name="outputVariables">
         /// Dictionary of output variables where the key is the variable name and the value is the expected data type.
         /// </param>
-        /// <param name="timeoutMs">Maximum execution time in milliseconds before the script is terminated.</param>
+        /// <param name="libraryFiles">Optional list of JavaScript library filenames to load before executing the script.</param>
+        /// <param name="timeoutMs">Maximum execution time in milliseconds before the script is terminated. Default is 30ms.</param>
         /// <returns>
         /// A dictionary containing the output variables and their values after script execution.
         /// </returns>
         /// <exception cref="ScriptEngineException">
-        /// /// Thrown when there's an error in script execution or when an output variable is not found.
+        /// /// Thrown when there's an error in get value of outputVariable after script execution.
         /// </exception>
         /// <exception cref="OperationCanceledException">
         /// Thrown when the script execution exceeds the specified timeout.
+        /// </exception>
+        /// <exception cref="FileNotFoundException">
+        /// Thrown when one of the specified library files does not exist in the configured library folder.
         /// </exception>
         /// <exception cref="Exception">
         /// Thrown when there's a type mismatch between expected and actual variable types,
         /// or when an unknown data type is specified.
         /// </exception>
         /// <remarks>
+        /// This class provides a safe execution environment for JavaScript scripts with type checking for input/output variables,
+        /// support for reusable script libraries, and execution timeout capabilities to prevent long-running scripts.
         /// The method performs the following operations:
         /// 1. Initializes input variables in the script engine with their default values
-        /// 2. Executes the script with the specified timeout
-        /// 3. Validates output variables against their expected types
-        /// 4. Handles null and undefined values appropriately
-        /// 5. Returns the output values or throws appropriate exceptions for errors
+        /// 2. Load JavaScript library files before executing the script
+        /// 3. Executes the script with the specified timeout
+        /// 4. Validates output variables against their expected types
+        /// 5. Handles null and undefined values appropriately
+        /// 6. Returns the output values or throws appropriate exceptions for errors
         /// </remarks>
         public Dictionary<string, object?> ExecuteScript(
             string script,
             Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables,
             Dictionary<string, DataTypesEnum> outputVariables,
+            List<string>? libraryFiles = null,
             int timeoutMs=30)
         {
             var results = new Dictionary<string, object?>();
@@ -67,6 +76,20 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 
                 try
                 {
+                    // inject libraries (if any)
+                    if(libraryFiles != null)
+                    {
+                        foreach (var file in libraryFiles)
+                        {
+                            var fullPath = Path.Combine(_libraryFolderPath, file);
+                            if (!File.Exists(fullPath))
+                                throw new FileNotFoundException($"Library not found: {fullPath}");
+
+                            var libCode = File.ReadAllText(fullPath);
+                            engine.Execute(libCode);
+                        }
+                    }
+
                     // Execute the script
                     engine.Execute(script);
 
@@ -117,7 +140,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
                         }
                         catch (ScriptEngineException ex)
                         {
-                            throw new Exception($"outputVariable '{name}' not found.");
+                            throw new Exception($"outputVariable '{name}' not found in the script.");
                         }
                     }
 

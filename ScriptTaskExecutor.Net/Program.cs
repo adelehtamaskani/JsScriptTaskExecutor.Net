@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NuGet.Configuration;
 using ScriptTaskExecutor.Net.Contexts;
 using ScriptTaskExecutor.Net.Models.ScriptExecutor;
 using ScriptTaskExecutor.Net.Models.Services.ScriptTasks;
@@ -15,6 +16,10 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
 builder.Services.AddScoped<IScriptTasksServices, ScriptTasksServices>();
 builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Net.Models.ScriptExecutor.ScriptTaskExecutor>();
 
+var settings = builder.Configuration.GetSection("ScriptTask").Get<ScriptTaskSettings>();
+// Convert to absolute path
+settings.LibrariesPath = Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
+builder.Services.AddSingleton(settings);
 
 var app = builder.Build();
 
