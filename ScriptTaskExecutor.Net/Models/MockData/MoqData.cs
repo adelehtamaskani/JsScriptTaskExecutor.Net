@@ -55,7 +55,7 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                 }
             };
 
-            // Example #1 : inject reusable script library
+            // Example #3 : inject reusable script library
             yield return new object[]
             {
                 new ScriptTaskExecutorDto
@@ -69,7 +69,7 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                         {"formattedDate", DataTypesEnum.String },
                     }, Outputs = new Dictionary<string, object?>
                     {
-                        {"formattedDate", DateTime.Now.ToString("YYYY-MM-DD") },
+                        {"formattedDate", DateTime.Now.ToString("yyyy-MM-dd") },
                     },
                     libraryFiles = new List<string>
                     {
