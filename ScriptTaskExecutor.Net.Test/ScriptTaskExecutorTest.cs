@@ -14,11 +14,26 @@ namespace ScriptTaskExecutor.Net.Test
             // arrange
             var logger = new Mock<ILogger<Models.ScriptExecutor.ScriptTaskExecutor>>();
 
-            var basePath = AppContext.BaseDirectory;
-            var libPath = Path.Combine(basePath, "Libraries");
+            var pathToLibraries = FindSolutionRelativePath(@"ScriptTaskExecutor.Net\Libraries");
+
+            // assert for libraries path
+            Assert.True(Directory.Exists(pathToLibraries), "Libraries folder not found.");
+
+            // assert for js files
+            if(data.libraryFiles != null && data.libraryFiles.Any())
+            {
+                foreach (var file in data.libraryFiles)
+                {
+                    var jsFile = Path.Combine(pathToLibraries, file);
+                    Assert.True(File.Exists(jsFile), $"{file} not found.");
+                }
+
+            }
+
+            // arrange
             var settings = new ScriptTaskSettings
             {
-                LibrariesPath = libPath
+                LibrariesPath = pathToLibraries
             };
 
             var executor = new Models.ScriptExecutor.ScriptTaskExecutor(logger.Object, settings);
@@ -32,6 +47,19 @@ namespace ScriptTaskExecutor.Net.Test
             Assert.IsType<Dictionary<string, object?>>(result);
 
             Assert.Equal<Dictionary<string, object?>>(data.Outputs, result, new DictionaryComparer());
+        }
+
+
+        string FindSolutionRelativePath(string relativeToSolution)
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null && !dir.GetFiles("*.sln").Any())
+                dir = dir.Parent!;
+
+            if (dir == null)
+                throw new Exception("Solution root not found.");
+
+            return Path.Combine(dir.FullName, relativeToSolution);
         }
 
         
