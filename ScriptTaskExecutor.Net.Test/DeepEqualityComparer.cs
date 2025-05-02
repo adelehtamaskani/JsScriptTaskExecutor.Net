@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Collections;
 
 namespace ScriptTaskExecutor.Net.Test
 {
@@ -10,11 +11,11 @@ namespace ScriptTaskExecutor.Net.Test
             if (x == null || y == null)
                 return x == y;
 
-            if(ReferenceEquals(x, y)) 
+            if (ReferenceEquals(x, y))
                 return true;
 
-            if(x.GetType() != y.GetType()) 
-                return false;
+            if (IsSimple(x.GetType()) && IsSimple(y.GetType()))
+                return x.Equals(y);
 
             // Compare dictionaries
             if (x is IDictionary<string, object?> dictX && y is IDictionary<string, object?> dictY)
@@ -22,40 +23,65 @@ namespace ScriptTaskExecutor.Net.Test
                 if (dictX.Count != dictY.Count)
                     return false;
 
-                foreach (var key in dictX.Keys)
+                foreach (var kvp in dictX)
                 {
-                    if (!dictY.TryGetValue(key, out var valY))
+                    if (!dictY.TryGetValue(kvp.Key, out var valY))
                         return false;
 
-                    if (!Equals(dictX[key], valY))
+                    if (!Equals(kvp.Value, valY))
                         return false;
                 }
 
                 return true;
             }
 
-            // Compare lists or arrays
-            if( x is IEnumerable<object?> listX && y is IEnumerable<object?> listY)
-                return listX.SequenceEqual(listY);
+            // Compare enumerables
+            if (x is IEnumerable enumerableX && y is IEnumerable enumerableY)
+            {
+                return EnumerablesEqual(enumerableX, enumerableY);
+            }
 
-            // Compare simple values
-            if(IsSimple(x.GetType()))
-                return x.Equals(y);
+            // Compare complex objects
+            var typeX = x.GetType();
+            if (typeX != y.GetType())
+                return false;
 
-            // Compare complex objects (by public properties)
-            var type = x.GetType();
-            foreach( var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            foreach (var prop in typeX.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
                 var valX = prop.GetValue(x);
                 var valY = prop.GetValue(y);
-                if(!Equals(valX, valY)) return false;
+                if (!Equals(valX, valY))
+                    return false;
             }
 
-            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            foreach (var field in typeX.GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
                 var valX = field.GetValue(x);
                 var valY = field.GetValue(y);
-                if(!Equals(valX, valY))
+                if (!Equals(valX, valY))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private bool EnumerablesEqual(IEnumerable x, IEnumerable y)
+        {
+            var enumeratorX = x.GetEnumerator();
+            var enumeratorY = y.GetEnumerator();
+
+            while (true)
+            {
+                bool movedX = enumeratorX.MoveNext();
+                bool movedY = enumeratorY.MoveNext();
+
+                if (movedX != movedY)
+                    return false;
+
+                if (!movedX)
+                    break;
+
+                if (!Equals(enumeratorX.Current, enumeratorY.Current))
                     return false;
             }
 
@@ -77,4 +103,5 @@ namespace ScriptTaskExecutor.Net.Test
                 || type == typeof(Guid);
         }
     }
+
 }
