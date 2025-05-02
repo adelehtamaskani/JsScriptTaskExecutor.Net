@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.ClearScript;
 using System.Globalization;
 using System.Text.Json;
 namespace ScriptTaskExecutor.Net.Models.DataTypes
@@ -199,33 +200,74 @@ namespace ScriptTaskExecutor.Net.Models.DataTypes
                 return IsCompatibleType(underlyingExpectedType, value);
             }
 
-            // Handle generic collections (like List<T>, etc.)
-            if (expectedType.IsGenericType)
+            // Handle common collection interfaces:IEnumerable<T>, List<T>, ICollection<T>, IList<T>
+            //and recursively validate elements
+
+            Type enumerableInterface = expectedType
+                .GetInterfaces()
+                .FirstOrDefault(i => i.IsGenericType &&
+                                     i.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                                     i.GetGenericTypeDefinition() == typeof(List<>) ||
+                                     i.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                                     i.GetGenericTypeDefinition() == typeof(IList<>)
+                                );
+
+            if (enumerableInterface != null)
             {
-                Type genericDef = expectedType.GetGenericTypeDefinition();
-                if (genericDef == typeof(IEnumerable<>) ||
-                    genericDef == typeof(ICollection<>) ||
-                    genericDef == typeof(IList<>))
+                Type elementType = enumerableInterface.GetGenericArguments()[0];
+                if (value is System.Collections.IEnumerable enumerable)
                 {
-                    // Check if value implements IEnumerable and its element type is compatible
-                    Type elementType = expectedType.GetGenericArguments()[0];
-                    return value is System.Collections.IEnumerable enumerable &&
-                           enumerable.Cast<object>().All(item => IsCompatibleType(elementType, item));
+                    foreach (var item in enumerable)
+                    {
+                        if (!IsCompatibleType(elementType.BaseType ?? elementType, item))
+                            return false;
+                    }
+                    return true;
                 }
             }
 
-            // Handle dictionaries
+            // Handle common collection interfaces: List<>, ICollection<>, IList<>
+            //if (expectedType.IsGenericType)
+            //{
+            //    Type expectedGenericDef = expectedType.GetGenericTypeDefinition();
+            //    if (expectedGenericDef == typeof(List<>) ||
+            //        expectedGenericDef == typeof(ICollection<>) ||
+            //        expectedGenericDef == typeof(IList<>))
+            //    {
+            //        Type elementType = expectedType.GetGenericArguments()[0];
+
+            //        if (value is System.Collections.IEnumerable enumerable)
+            //        {
+            //            foreach (var item in enumerable)
+            //            {
+            //                if (!IsCompatibleType(elementType.BaseType ?? elementType, item))
+            //                    return false;
+            //            }
+            //            return true;
+            //        }
+            //    }
+            //}
+
+            // Handle IDictionary<TKey, TValue>
             if (expectedType.IsGenericType &&
                 expectedType.GetGenericTypeDefinition() == typeof(IDictionary<,>))
             {
                 Type[] dictTypes = expectedType.GetGenericArguments();
                 if (value is System.Collections.IDictionary dict)
                 {
-                    return dict.Keys.Cast<object>().All(key => IsCompatibleType(dictTypes[0], key)) &&
-                           dict.Values.Cast<object>().All(val => IsCompatibleType(dictTypes[1], val));
+                    foreach (var key in dict.Keys)
+                    {
+                        if (!IsCompatibleType(dictTypes[0], key))
+                            return false;
+                    }
+                    foreach (var val in dict.Values)
+                    {
+                        if (!IsCompatibleType(dictTypes[1], val))
+                            return false;
+                    }
+                    return true;
                 }
             }
-
             return false;
         }
 
