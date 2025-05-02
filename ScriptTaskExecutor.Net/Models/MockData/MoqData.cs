@@ -259,35 +259,7 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                 }
             };
 
-            
-            // Example #12: Merge two objects using lodash library
-            yield return new object[]
-            {
-                new ScriptTaskExecutorDto
-                {
-                    Script = @"
-                        obj1 = JSON.parse(obj1);
-                        obj2 = JSON.parse(obj2);
-                        mergedObj = JSON.stringify( _.merge(obj1, obj2));
-                    ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
-                    {
-                        {"obj1", (DataTypesEnum.Object, JsonSerializer.Serialize(new { a = 1 })) },
-                        {"obj2", (DataTypesEnum.Object, JsonSerializer.Serialize(new { b = 2 })) },
-                    }, OutputVariables = new Dictionary<string, DataTypesEnum>
-                    {
-                        {"mergedObj", DataTypesEnum.String },
-                    }, Outputs = new Dictionary<string, object?>
-                    {
-                        {"mergedObj", JsonSerializer.Serialize(new { a = 1, b = 2 }) },
-                    },
-                    libraryFiles = new List<string>
-                    {
-                        "lodash.min.js" // File names relative to the 'Libraries' folder
-                    },
-                }
-            };
-
-            // Example #13:  Chunk an array into groups using lodash library
+            // Example #12:  Chunk an array into groups using lodash library
             yield return new object[]
             {
                 new ScriptTaskExecutorDto
@@ -317,6 +289,60 @@ namespace ScriptTaskExecutor.Net.Models.MockData
                     },
                 }
             };
+
+            // Example #13: Merge two objects using lodash library
+            yield return new object[]
+            {
+                new ScriptTaskExecutorDto
+                {
+                    Script = @"
+                        obj1 = JSON.parse(obj1);
+                        obj2 = JSON.parse(obj2);
+                        mergedObj = JSON.stringify( _.merge(obj1, obj2));
+                    ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                    {
+                        {"obj1", (DataTypesEnum.Object, JsonSerializer.Serialize(new { a = 1 })) },
+                        {"obj2", (DataTypesEnum.Object, JsonSerializer.Serialize(new { b = 2 })) },
+                    }, OutputVariables = new Dictionary<string, DataTypesEnum>
+                    {
+                        {"mergedObj", DataTypesEnum.String },
+                    }, Outputs = new Dictionary<string, object?>
+                    {
+                        {"mergedObj", JsonSerializer.Serialize(new { a = 1, b = 2 }) },
+                    },
+                    libraryFiles = new List<string>
+                    {
+                        "lodash.min.js" // File names relative to the 'Libraries' folder
+                    },
+                }
+            };
+
+            yield return new object[]
+            {
+                new ScriptTaskExecutorDto
+                {
+                    Script = @"
+                        mergedObj = _.merge(obj1, obj2);
+                    ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                    {
+                        {"obj1", (DataTypesEnum.Object, new { a = 1 }) },
+                        {"obj2", (DataTypesEnum.Object, new { b = 2 }) },
+                    }, OutputVariables = new Dictionary<string, DataTypesEnum>
+                    {
+                        {"mergedObj", DataTypesEnum.Object },
+                    }, Outputs = new Dictionary<string, object?>
+                    {
+                        {"mergedObj", new { a = 1, b = 2 }},
+
+                    },
+                    libraryFiles = new List<string>
+                    {
+                        "lodash.min.js" // File names relative to the 'Libraries' folder
+                    },
+                }
+            };
+
+            
         }
 
         IEnumerator IEnumerable.GetEnumerator()

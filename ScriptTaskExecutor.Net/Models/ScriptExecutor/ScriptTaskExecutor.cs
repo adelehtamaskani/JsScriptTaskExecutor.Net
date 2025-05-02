@@ -5,6 +5,7 @@ using Microsoft.ClearScript.V8;
 using Newtonsoft.Json.Linq;
 using ScriptTaskExecutor.Net.Models.DataTypes;
 using System.Collections;
+using System.Text.Json;
 
 namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 {
@@ -70,7 +71,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             using (var engine = new V8ScriptEngine())
             {
                 // Add inputVariables to the script engine
-                InjectIVariables(inputVariables, engine);
+                InjectInputVariables(inputVariables, engine);
 
                 var cancellationTokenSource = new CancellationTokenSource(timeoutMs);
 
@@ -89,14 +90,6 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
                             engine.Execute(libCode);
                         }
                     }
-
-                    var jsArray = engine.Evaluate("[[1, 2], [3, 4]]");
-                    engine.Script.myArray = jsArray;
-                    var array = engine.Script.myArray;
-                    dynamic dyn = engine.Script.myArray;
-                    var rr = dyn.length;
-                    Console.WriteLine(dyn.length); // Should print 2
-                    Console.WriteLine(dyn[0][0]);  // Should print 1
 
                     // Execute the script
                     engine.Execute(script);
@@ -132,7 +125,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 
                                 if (value == null || DataTypeHelper.IsCompatibleType(expectedType, value))
                                 {
-                                    var safeResult = ScriptResultConverter.ToNativeObject(value);
+                                    var safeResult = ScriptResultConverter.ToNativeObject(value, type);
                                     results[name] = safeResult;
 
                                 }
@@ -173,23 +166,33 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             }
         }
 
-        private static void InjectIVariables(Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables, V8ScriptEngine engine)
+        private static void InjectInputVariables(Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables, V8ScriptEngine engine)
         {
-            foreach (var (name, (type, defaultValue)) in inputVariables)
+            foreach (var (name, (type, value)) in inputVariables)
             {
-                // If it's a list, convert it to JS array
-                if (type == DataTypesEnum.List && defaultValue is IEnumerable list)
+                switch (type)
                 {
-                    var jsArray = engine.Evaluate("Array.from") as ScriptObject;
-                    engine.Script[name] = jsArray?.Invoke(false, list);
-                }
-                else
-                {
-                    engine.Script[name] = defaultValue;
-                }
+                    case DataTypesEnum.Object when value != null:
+                        // Convert C# object -> JSON -> JS object
+                        var json = JsonSerializer.Serialize(value);
+                        var escapedJson = json.Replace("\\", "\\\\").Replace("'", "\\'");
+                        engine.Script[name] = engine.Evaluate($"JSON.parse('{escapedJson}')");
+                        break;
 
+                    case DataTypesEnum.List when value is IEnumerable list:
+                        // Convert List<T> to JS array
+                        var arrayFrom = engine.Evaluate("Array.from") as ScriptObject;
+                        engine.Script[name] = arrayFrom?.Invoke(false, list.Cast<object>().ToList());
+                        break;
+
+                    default:
+                        engine.Script[name] = value;
+                        break;
+                }
             }
+            
         }
+    
     }
 
 

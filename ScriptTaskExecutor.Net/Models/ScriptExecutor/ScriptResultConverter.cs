@@ -1,7 +1,9 @@
 ﻿
 using Microsoft.ClearScript;
+using ScriptTaskExecutor.Net.Models.DataTypes;
 using System.Collections;
 using System.Collections.Generic;
+using System.Dynamic;
 
 namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 {
@@ -16,6 +18,7 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         /// Recursively converts a JavaScript object returned by ClearScript into a .NET-native structure.
         /// </summary>
         /// <param name="value">The object to convert. Can be a <see cref="ScriptObject"/>, array, dictionary, or primitive.</param>
+        /// <param name="dataType">The expected data type.(default is null as unKnown type)</param>
         /// <returns>
         /// A native .NET representation:
         /// <list type="bullet">
@@ -28,14 +31,17 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         /// This method is useful when you need to persist, compare, or inspect values returned
         /// from JavaScript after the V8 engine has been disposed.
         /// </remarks>
-        public static object? ToNativeObject(object? value)
+        public static object? ToNativeObject(object? value, DataTypesEnum? dataType = null)
         {
             if (value == null)
                 return null;
 
             if (value is ScriptObject scriptObj)
             {
-                if (IsArray(scriptObj))
+                bool treatAsArray = dataType == DataTypesEnum.List ||
+                                (dataType == null && IsArray(scriptObj));
+
+                if (treatAsArray)
                 {
                     var list = new List<object?>();
                     foreach (var item in (IEnumerable)scriptObj)
@@ -45,12 +51,31 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
                     return list;
                 }
 
-                var dict = new Dictionary<string, object?>();
-                foreach (var prop in scriptObj.PropertyNames)
+                // if type is object
+                if(dataType == DataTypesEnum.Object)
                 {
-                    dict[prop] = ToNativeObject(scriptObj.GetProperty(prop));
+                    dynamic expando = new ExpandoObject();
+                    var dict = (IDictionary<string, object?>)expando;
+
+                    foreach (var prop in scriptObj.PropertyNames)
+                    {
+                        dict[prop] = ToNativeObject(scriptObj.GetProperty(prop));
+                    }
+
+                    return expando;
                 }
-                return dict;
+                else
+                {
+                    // is type is dictionary or other
+                    var dict = new Dictionary<string, object?>();
+                    foreach (var prop in scriptObj.PropertyNames)
+                    {
+                        dict[prop] = ToNativeObject(scriptObj.GetProperty(prop));
+                    }
+                    return dict;
+                }
+
+                
             }
 
             return value;
