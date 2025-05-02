@@ -1,7 +1,10 @@
 ﻿
+using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.V8;
+using Newtonsoft.Json.Linq;
 using ScriptTaskExecutor.Net.Models.DataTypes;
+using System.Collections;
 
 namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 {
@@ -67,17 +70,14 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             using (var engine = new V8ScriptEngine())
             {
                 // Add inputVariables to the script engine
-                foreach (var (name, (type, defaultValue)) in inputVariables)
-                {
-                    engine.Script[name] = defaultValue;
-                }
+                InjectIVariables(inputVariables, engine);
 
                 var cancellationTokenSource = new CancellationTokenSource(timeoutMs);
 
                 try
                 {
                     // inject libraries (if any)
-                    if(libraryFiles != null)
+                    if (libraryFiles != null)
                     {
                         foreach (var file in libraryFiles)
                         {
@@ -89,6 +89,14 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
                             engine.Execute(libCode);
                         }
                     }
+
+                    var jsArray = engine.Evaluate("[[1, 2], [3, 4]]");
+                    engine.Script.myArray = jsArray;
+                    var array = engine.Script.myArray;
+                    dynamic dyn = engine.Script.myArray;
+                    var rr = dyn.length;
+                    Console.WriteLine(dyn.length); // Should print 2
+                    Console.WriteLine(dyn[0][0]);  // Should print 1
 
                     // Execute the script
                     engine.Execute(script);
@@ -124,7 +132,8 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
 
                                 if (value == null || DataTypeHelper.IsCompatibleType(expectedType, value))
                                 {
-                                    results[name] = value;
+                                    var safeResult = ScriptResultConverter.ToNativeObject(value);
+                                    results[name] = safeResult;
 
                                 }
                                 else
@@ -164,6 +173,23 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
             }
         }
 
+        private static void InjectIVariables(Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables, V8ScriptEngine engine)
+        {
+            foreach (var (name, (type, defaultValue)) in inputVariables)
+            {
+                // If it's a list, convert it to JS array
+                if (type == DataTypesEnum.List && defaultValue is IEnumerable list)
+                {
+                    var jsArray = engine.Evaluate("Array.from") as ScriptObject;
+                    engine.Script[name] = jsArray?.Invoke(false, list);
+                }
+                else
+                {
+                    engine.Script[name] = defaultValue;
+                }
+
+            }
+        }
     }
 
 
