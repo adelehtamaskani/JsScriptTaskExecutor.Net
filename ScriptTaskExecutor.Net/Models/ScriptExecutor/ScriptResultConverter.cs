@@ -1,0 +1,78 @@
+﻿
+using Microsoft.ClearScript;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+{
+    /// <summary>
+    /// Provides utility methods to convert ClearScript <see cref="ScriptObject"/> instances
+    /// into native .NET types such as <see cref="List{T}"/>, <see cref="Dictionary{TKey,TValue}"/>,
+    /// and primitive types for safe usage after the script engine is disposed.
+    /// </summary>
+    public static class ScriptResultConverter
+    {
+        /// <summary>
+        /// Recursively converts a JavaScript object returned by ClearScript into a .NET-native structure.
+        /// </summary>
+        /// <param name="value">The object to convert. Can be a <see cref="ScriptObject"/>, array, dictionary, or primitive.</param>
+        /// <returns>
+        /// A native .NET representation:
+        /// <list type="bullet">
+        /// <item><description>JavaScript arrays are converted to <see cref="List{Object}"/>.</description></item>
+        /// <item><description>JavaScript objects are converted to <see cref="Dictionary{String, Object}"/>.</description></item>
+        /// <item><description>Primitive values (string, number, bool, etc.) are returned directly.</description></item>
+        /// </list>
+        /// </returns>
+        /// <remarks>
+        /// This method is useful when you need to persist, compare, or inspect values returned
+        /// from JavaScript after the V8 engine has been disposed.
+        /// </remarks>
+        public static object? ToNativeObject(object? value)
+        {
+            if (value == null)
+                return null;
+
+            if (value is ScriptObject scriptObj)
+            {
+                if (IsArray(scriptObj))
+                {
+                    var list = new List<object?>();
+                    foreach (var item in (IEnumerable)scriptObj)
+                    {
+                        list.Add(ToNativeObject(item));
+                    }
+                    return list;
+                }
+
+                var dict = new Dictionary<string, object?>();
+                foreach (var prop in scriptObj.PropertyNames)
+                {
+                    dict[prop] = ToNativeObject(scriptObj.GetProperty(prop));
+                }
+                return dict;
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        /// Determines whether a given <see cref="ScriptObject"/> represents a JavaScript array.
+        /// </summary>
+        /// <param name="obj">The script object to inspect.</param>
+        /// <returns><c>true</c> if the object has a numeric <c>length</c> property; otherwise, <c>false</c>.</returns>
+        private static bool IsArray(ScriptObject obj)
+        {
+            try
+            {
+                var length = obj.GetProperty("length");
+                return length is int;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+
+}
