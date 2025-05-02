@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Collections;
+using System.Dynamic;
 
 namespace ScriptTaskExecutor.Net.Test
 {
@@ -18,17 +19,18 @@ namespace ScriptTaskExecutor.Net.Test
                 return x.Equals(y);
 
             // Compare dictionaries
-            if (x is IDictionary<string, object?> dictX && y is IDictionary<string, object?> dictY)
+            if (x is IDictionary dictX && y is IDictionary dictY)
             {
                 if (dictX.Count != dictY.Count)
                     return false;
 
-                foreach (var kvp in dictX)
+                foreach (DictionaryEntry entry in dictX)
                 {
-                    if (!dictY.TryGetValue(kvp.Key, out var valY))
+                    if (!dictY.Contains(entry.Key))
                         return false;
 
-                    if (!Equals(kvp.Value, valY))
+                    var valY = dictY[entry.Key];
+                    if (!Equals(entry.Value, valY))
                         return false;
                 }
 
@@ -39,6 +41,27 @@ namespace ScriptTaskExecutor.Net.Test
             if (x is IEnumerable enumerableX && y is IEnumerable enumerableY)
             {
                 return EnumerablesEqual(enumerableX, enumerableY);
+            }
+
+            // Handle ExpandoObject and POCO comparison
+            if (IsExpandoOrPoco(x) && IsExpandoOrPoco(y))
+            {
+                var dictx = ToPropertyDictionary(x);
+                var dicty = ToPropertyDictionary(y);
+
+                if (dictx.Count != dicty.Count)
+                    return false;
+
+                foreach (var kvp in dictx)
+                {
+                    if (!dicty.TryGetValue(kvp.Key, out var valY))
+                        return false;
+
+                    if (!Equals(kvp.Value, valY))
+                        return false;
+                }
+
+                return true;
             }
 
             // Compare complex objects
@@ -64,6 +87,26 @@ namespace ScriptTaskExecutor.Net.Test
 
             return true;
         }
+
+        private static bool IsExpandoOrPoco(object obj)
+        {
+            return obj is ExpandoObject || obj.GetType().IsClass && obj.GetType() != typeof(string);
+        }
+
+        private static Dictionary<string, object?> ToPropertyDictionary(object obj)
+        {
+            if (obj is ExpandoObject expando)
+                return new Dictionary<string, object?>(expando);
+
+            var dict = new Dictionary<string, object?>();
+            var type = obj.GetType();
+            foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                dict[prop.Name] = prop.GetValue(obj);
+            }
+            return dict;
+        }
+
 
         private bool EnumerablesEqual(IEnumerable x, IEnumerable y)
         {
