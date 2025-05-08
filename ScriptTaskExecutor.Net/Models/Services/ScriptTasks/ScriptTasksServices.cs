@@ -74,17 +74,18 @@ namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
 
             try
             {
-                var scriptTaskOutputs = _scriptTaskExecutor
-                    .ExecuteScript(scriptTask.Statement,
-                    inputExecVariables.ToDictionary(
+                var scriptTaskOutputs = _scriptTaskExecutor.ExecuteScript(new ScriptExecutionContext
+                {
+                    Script = scriptTask.Statement,
+                    Inputs = inputExecVariables.ToDictionary(
                         v => v.Name,
                         v => (v.Type, DataTypeHelper.ConvertToType(v.Value, v.Type))
                     ),
-                    outputExecVariables.ToDictionary(
+                    Outputs = outputExecVariables.ToDictionary(
                         v => v.Name,
                         v => v.Type
-                    ));
-
+                    ),
+                });
                 var scriptTaskDto = new ScriptTaskDto
                 {
                     Id = id,

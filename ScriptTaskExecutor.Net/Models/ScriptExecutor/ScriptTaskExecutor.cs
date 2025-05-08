@@ -22,16 +22,9 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         /// <summary>
         /// Executes JavaScript scripts using the V8 engine with support for input/output variables, library injection, and timeout control.
         /// </summary>
-        /// <param name="script">The JavaScript code to execute.</param>
-        /// <param name="inputVariables">
-        /// Dictionary of input variables where the key is the variable name and the value is a tuple 
-        /// containing the expected data type and default value.
+        /// <param name="context">
+        /// Contains the script to execute, input and output variables, optional library files, and execution timeout settings.
         /// </param>
-        /// <param name="outputVariables">
-        /// Dictionary of output variables where the key is the variable name and the value is the expected data type.
-        /// </param>
-        /// <param name="libraryFiles">Optional list of JavaScript library filenames to load before executing the script.</param>
-        /// <param name="timeoutMs">Maximum execution time in milliseconds before the script is terminated. Default is 30ms.</param>
         /// <returns>
         /// A dictionary containing the output variables and their values after script execution.
         /// </returns>
@@ -59,110 +52,85 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         /// 5. Handles null and undefined values appropriately
         /// 6. Returns the output values or throws appropriate exceptions for errors
         /// </remarks>
-        public Dictionary<string, object?> ExecuteScript(
-            string script,
-            Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> inputVariables,
-            Dictionary<string, DataTypesEnum> outputVariables,
-            List<string>? libraryFiles = null,
-            int timeoutMs=30)
+        public Dictionary<string, object?> ExecuteScript(ScriptExecutionContext context)
         {
             var results = new Dictionary<string, object?>();
 
-            using (var engine = new V8ScriptEngine())
+            using var engine = new V8ScriptEngine();
+
+            // Inject input variables
+            InjectInputVariables(context.Inputs, engine);
+
+            var cancellationTokenSource = new CancellationTokenSource(context.TimeoutMs);
+
+            try
             {
-                // Add inputVariables to the script engine
-                InjectInputVariables(inputVariables, engine);
-
-                var cancellationTokenSource = new CancellationTokenSource(timeoutMs);
-
-                try
+                // Inject libraries
+                if (context.Libraries != null)
                 {
-                    // inject libraries (if any)
-                    if (libraryFiles != null)
+                    foreach (var file in context.Libraries)
                     {
-                        foreach (var file in libraryFiles)
-                        {
-                            var fullPath = Path.Combine(_libraryFolderPath, file);
-                            if (!File.Exists(fullPath))
-                                throw new FileNotFoundException($"Library not found: {fullPath}");
+                        var fullPath = Path.Combine(_libraryFolderPath, file);
+                        if (!File.Exists(fullPath))
+                            throw new FileNotFoundException($"Library not found: {fullPath}");
 
-                            var libCode = File.ReadAllText(fullPath);
-                            engine.Execute(libCode);
+                        var libCode = File.ReadAllText(fullPath);
+                        engine.Execute(libCode);
+                    }
+                }
+
+                // Execute main script
+                engine.Execute(context.Script);
+
+                // Extract output variables
+                foreach (var (name, type) in context.Outputs)
+                {
+                    try
+                    {
+                        var value = engine.Script.GetProperty(name);
+                        if (value == null)
+                        {
+                            results[name] = null;
+                            continue;
+                        }
+
+                        if (value is Undefined)
+                            throw new Exception($"OutputVariable '{name}' is undefined.");
+
+                        var expectedType = DataTypeHelper.GetSystemType(type)
+                            ?? throw new Exception($"Unknown type '{type}' for '{name}'");
+
+                        if (DataTypeHelper.IsCompatibleType(expectedType, value))
+                        {
+                            results[name] = ScriptResultConverter.ToNativeObject(value, type);
+                        }
+                        else
+                        {
+                            throw new Exception($"Type mismatch for '{name}'. Expected: {expectedType.Name}, Got: {value.GetType().Name}");
                         }
                     }
-
-                    // Execute the script
-                    engine.Execute(script);
-
-                    foreach (var (name, type) in outputVariables)
+                    catch (ScriptEngineException)
                     {
-                        try
-                        {
-                            // Get value of outputVariable
-                            var value = engine.Script.GetProperty(name);
-
-                            // Handle null 
-                            if (value == null)
-                            {
-                                results[name] = null;
-                                continue;
-                            }
-
-                            // Hanldle undefined
-                            if (value is Undefined)
-                            {
-                                throw new Exception($"outputVariable '{name}' not found.");
-                            }
-
-                            try
-                            {
-                                // Validate type
-                                var expectedType = DataTypeHelper.GetSystemType(type);
-                                if (expectedType == null)
-                                {
-                                    throw new Exception($"Error: Unknown type '{type}' for outputVariable '{name}'.");
-                                }
-
-                                if (value == null || DataTypeHelper.IsCompatibleType(expectedType, value))
-                                {
-                                    var safeResult = ScriptResultConverter.ToNativeObject(value, type);
-                                    results[name] = safeResult;
-
-                                }
-                                else
-                                {
-                                    throw new Exception($"Type mismatch for variable '{name}'. Expected: {expectedType.Name}, Got: {value.GetType().Name}");
-                                }
-
-                            }
-                            catch (Exception ex)
-                            {
-                                throw new Exception($"Type mismatch: Expected {type}, got {value?.GetType()}");
-                            }
-                        }
-                        catch (ScriptEngineException ex)
-                        {
-                            throw new Exception($"outputVariable '{name}' not found in the script.");
-                        }
+                        throw new Exception($"OutputVariable '{name}' not found in the script.");
                     }
+                }
 
-                    return results;
-                }
-                catch (ScriptEngineException ex)
-                {
-                    logger.LogError(ex, $"ScriptTask engine error: {ex.Message} {script}");
-                    throw;
-                }
-                catch (OperationCanceledException)
-                {
-                    logger.LogError($"ScriptTask execution timed out. {script}");
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, $"Error during ScriptTask execution: {ex.Message} {script}");
-                    throw;
-                }
+                return results;
+            }
+            catch (ScriptEngineException ex)
+            {
+                logger.LogError(ex, $"Script error: {ex.Message}\n{context.Script}");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                logger.LogError($"Script execution timed out after {context.TimeoutMs}ms.\n{context.Script}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Unexpected error during script execution: {ex.Message}\n{context.Script}");
+                throw;
             }
         }
 
@@ -194,6 +162,5 @@ namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
         }
     
     }
-
 
 }

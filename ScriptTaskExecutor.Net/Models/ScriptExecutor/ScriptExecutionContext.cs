@@ -1,0 +1,31 @@
+﻿using ScriptTaskExecutor.Net.Models.DataTypes;
+
+namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+{
+    public class ScriptExecutionContext
+    {
+        public string Script { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Input variables (name, type, and default value).
+        /// </summary>
+        public Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> Inputs { get; set; }
+            = new();
+
+        /// <summary>
+        /// Output variables (name and expected type).
+        /// </summary>
+        public Dictionary<string, DataTypesEnum> Outputs { get; set; } = new();
+
+        /// <summary>
+        /// Optional list of library filenames to inject before script execution.
+        /// </summary>
+        public List<string>? Libraries { get; set; }
+
+        /// <summary>
+        /// Maximum execution time in milliseconds (default is 30ms).
+        /// </summary>
+        public int TimeoutMs { get; set; } = 30;
+    }
+
+}

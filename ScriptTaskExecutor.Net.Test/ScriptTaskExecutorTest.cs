@@ -39,7 +39,14 @@ namespace ScriptTaskExecutor.Net.Test
             var executor = new Models.ScriptExecutor.ScriptTaskExecutor(logger.Object, settings);
 
             // act
-            var result = executor.ExecuteScript(data.Script, data.InputVariables, data.OutputVariables, data.libraryFiles, data.TimeoutMs);
+            var result = executor.ExecuteScript(new ScriptExecutionContext
+            {
+                Script = data.Script,
+                Inputs = data.InputVariables,
+                Outputs = data.OutputVariables,
+                Libraries = data.libraryFiles,
+                TimeoutMs = data.TimeoutMs
+            });
 
             // assert
             Assert.NotNull(result);
