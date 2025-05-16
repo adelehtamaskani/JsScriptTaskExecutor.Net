@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using NuGet.Configuration;
+using ScriptTaskExecutor.Engine.Executors;
+using ScriptTaskExecutor.Engine.Models;
 using ScriptTaskExecutor.Net.Contexts;
-using ScriptTaskExecutor.Net.Models.ScriptExecutor;
-using ScriptTaskExecutor.Net.Models.Services.ScriptTasks;
+using ScriptTaskExecutor.Net.Services.ScriptTasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +14,7 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IScriptTasksServices, ScriptTasksServices>();
-builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Net.Models.ScriptExecutor.ScriptTaskExecutor>();
+builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor>();
 
 var settings = builder.Configuration.GetSection("ScriptTask").Get<ScriptTaskSettings>();
 // Convert to absolute path

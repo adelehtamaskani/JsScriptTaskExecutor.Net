@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 
-namespace ScriptTaskExecutor.Net.Results
+namespace ScriptTaskExecutor.Net.Helpers.Results
 {
     public class Result : IResult
     {

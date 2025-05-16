@@ -1,6 +1,6 @@
-﻿using ScriptTaskExecutor.Net.Models.DataTypes;
+﻿using ScriptTaskExecutor.Engine.Models;
 
-namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+namespace ScriptTaskExecutor.Engine.Executors
 {
     public interface IScriptTaskExecutor
     {

@@ -1,8 +1,7 @@
 ﻿
-using Microsoft.ClearScript;
 using System.Globalization;
 using System.Text.Json;
-namespace ScriptTaskExecutor.Net.Models.DataTypes
+namespace ScriptTaskExecutor.Engine.DataTypes
 {
     /// <summary>
     /// Provides type conversion, serialization, and compatibility checking between <see cref="DataTypesEnum"/> values and .NET types.

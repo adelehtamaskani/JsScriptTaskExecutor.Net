@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ScriptTaskExecutor.Net.Models.Extensions;
-using ScriptTaskExecutor.Net.Models.ScriptExecutor;
-using ScriptTaskExecutor.Net.Models.Services.ScriptTasks;
+using ScriptTaskExecutor.Engine.Models;
+using ScriptTaskExecutor.Net.Helpers.Extensions;
+using ScriptTaskExecutor.Net.Services.ScriptTasks;
 
 namespace ScriptTaskExecutor.Net.Controllers
 {

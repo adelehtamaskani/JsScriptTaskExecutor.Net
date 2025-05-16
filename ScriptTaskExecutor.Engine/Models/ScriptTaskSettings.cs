@@ -1,4 +1,4 @@
-﻿namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+﻿namespace ScriptTaskExecutor.Engine.Models
 {
     public class ScriptTaskSettings
     {

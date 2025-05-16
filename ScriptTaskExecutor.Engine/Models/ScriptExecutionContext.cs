@@ -1,6 +1,7 @@
-﻿using ScriptTaskExecutor.Net.Models.DataTypes;
+﻿
+using ScriptTaskExecutor.Engine.DataTypes;
 
-namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+namespace ScriptTaskExecutor.Engine.Models
 {
     public class ScriptExecutionContext
     {

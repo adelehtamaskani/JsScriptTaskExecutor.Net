@@ -1,4 +1,5 @@
-﻿@model ScriptTaskExecutor.Net.Models.Services.ScriptTasks.ScriptTaskDto
+﻿@using ScriptTaskExecutor.Net.Services.ScriptTasks
+@model ScriptTaskDto
 
 @{
     ViewData["Title"] = "Edit";
@@ -55,7 +56,7 @@
                                     <td>
                                         <select asp-for="Variables[i].Type" class="form-control" required style="width: 200px;">
                                             <option value="">-- Select Type --</option>
-                                            @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
+                                            @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Engine.DataTypes.DataTypesEnum)))
                                             {
                                                 <option value="@type">@type</option>
                                             }
@@ -109,7 +110,7 @@ else
                                 <td>
                                         <select name="Variables[${index}].Type" class="form-control" required style="width: 200px;">
                                         <option value="">-- Select Type --</option>
-                    @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Net.Models.DataTypes.DataTypesEnum)))
+        @foreach (var type in Enum.GetValues(typeof(ScriptTaskExecutor.Engine.DataTypes.DataTypesEnum)))
                     {
                                                         <option value="@type">@type</option>
                     }

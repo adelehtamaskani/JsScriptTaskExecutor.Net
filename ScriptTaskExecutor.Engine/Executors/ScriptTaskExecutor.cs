@@ -1,13 +1,13 @@
 ﻿
-using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.V8;
-using Newtonsoft.Json.Linq;
-using ScriptTaskExecutor.Net.Models.DataTypes;
+using Microsoft.Extensions.Logging;
+using ScriptTaskExecutor.Engine.DataTypes;
+using ScriptTaskExecutor.Engine.Models;
 using System.Collections;
 using System.Text.Json;
 
-namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+namespace ScriptTaskExecutor.Engine.Executors
 {
     /// <summary>
     /// Executes JavaScript scripts using the V8 engine with support for input/output variables and timeout control.

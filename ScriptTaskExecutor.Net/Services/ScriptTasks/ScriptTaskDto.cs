@@ -1,7 +1,7 @@
 ﻿using ScriptTaskExecutor.Net.Models.Attributes;
 using System.ComponentModel.DataAnnotations;
 
-namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
+namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
     public class ScriptTaskDto
     {

@@ -1,7 +1,6 @@
-﻿using ScriptTaskExecutor.Net.Models.ScriptExecutor;
-using ScriptTaskExecutor.Net.Results;
+﻿using ScriptTaskExecutor.Net.Helpers.Results;
 
-namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
+namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
     public interface IScriptTasksServices
     {

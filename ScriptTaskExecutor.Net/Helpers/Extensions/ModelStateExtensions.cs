@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Linq;
 
-namespace ScriptTaskExecutor.Net.Models.Extensions
+namespace ScriptTaskExecutor.Net.Helpers.Extensions
 {
     
     public static class ModelStateExtensions

@@ -1,8 +1,8 @@
-﻿using ScriptTaskExecutor.Net.Models.DataTypes;
+﻿using ScriptTaskExecutor.Engine.DataTypes;
 using System.Collections;
 using System.Text.Json;
 
-namespace ScriptTaskExecutor.Net.Models.MockData
+namespace ScriptTaskExecutor.Net.Helpers.MockData
 {
     public class MoqData : IEnumerable<object[]>
     {

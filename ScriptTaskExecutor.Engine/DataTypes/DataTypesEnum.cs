@@ -1,4 +1,4 @@
-﻿namespace ScriptTaskExecutor.Net.Models.DataTypes
+﻿namespace ScriptTaskExecutor.Engine.DataTypes
 {
     public enum DataTypesEnum
     {

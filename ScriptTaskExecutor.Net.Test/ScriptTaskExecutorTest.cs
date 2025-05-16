@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Moq;
-using ScriptTaskExecutor.Net.Models.MockData;
-using ScriptTaskExecutor.Net.Models.ScriptExecutor;
+using ScriptTaskExecutor.Engine.Models;
+using ScriptTaskExecutor.Net.Helpers.MockData;
 
 namespace ScriptTaskExecutor.Net.Test
 {
@@ -12,7 +12,7 @@ namespace ScriptTaskExecutor.Net.Test
         public void ExecuteScript_Test(ScriptTaskExecutorDto data)
         {
             // arrange
-            var logger = new Mock<ILogger<Models.ScriptExecutor.ScriptTaskExecutor>>();
+            var logger = new Mock<ILogger<ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor>>();
 
             var pathToLibraries = FindSolutionRelativePath(@"ScriptTaskExecutor.Net\Libraries");
 
@@ -36,7 +36,7 @@ namespace ScriptTaskExecutor.Net.Test
                 LibrariesPath = pathToLibraries
             };
 
-            var executor = new Models.ScriptExecutor.ScriptTaskExecutor(logger.Object, settings);
+            var executor = new ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor(logger.Object, settings);
 
             // act
             var result = executor.ExecuteScript(new ScriptExecutionContext

@@ -1,5 +1,4 @@
-﻿
-namespace ScriptTaskExecutor.Net.Results
+﻿namespace ScriptTaskExecutor.Net.Helpers.Results
 {
     public class PaginatedResult<T> : Result
     {
@@ -26,10 +25,10 @@ namespace ScriptTaskExecutor.Net.Results
             Data = data;
             Page = page;
             PageSize = pageSize;
-            base.Succeeded = succeeded;
-            base.Message = message;
-            base.StatusCode = statusCode;
-            TotalPages = (int)Math.Ceiling((double)count / (double)pageSize);
+            Succeeded = succeeded;
+            Message = message;
+            StatusCode = statusCode;
+            TotalPages = (int)Math.Ceiling(count / (double)pageSize);
             TotalCount = count;
         }
 

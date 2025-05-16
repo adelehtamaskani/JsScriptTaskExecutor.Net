@@ -1,6 +1,6 @@
-﻿using ScriptTaskExecutor.Net.Models.ScriptExecutor;
+﻿using ScriptTaskExecutor.Engine.Models;
 
-namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
+namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
     public class ScriptTaskOutputDto
     {

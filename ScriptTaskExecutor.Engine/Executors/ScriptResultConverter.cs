@@ -1,11 +1,11 @@
 ﻿
 using Microsoft.ClearScript;
-using ScriptTaskExecutor.Net.Models.DataTypes;
+using ScriptTaskExecutor.Engine.DataTypes;
 using System.Collections;
 using System.Collections.Generic;
 using System.Dynamic;
 
-namespace ScriptTaskExecutor.Net.Models.ScriptExecutor
+namespace ScriptTaskExecutor.Engine.Executors
 {
     /// <summary>
     /// Provides utility methods to convert ClearScript <see cref="ScriptObject"/> instances

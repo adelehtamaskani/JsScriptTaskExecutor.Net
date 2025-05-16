@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ScriptTaskExecutor.Engine.DataTypes;
+using ScriptTaskExecutor.Engine.Executors;
+using ScriptTaskExecutor.Engine.Models;
 using ScriptTaskExecutor.Net.Contexts;
-using ScriptTaskExecutor.Net.Models.DataTypes;
+using ScriptTaskExecutor.Net.Helpers.Results;
 using ScriptTaskExecutor.Net.Models.Entities;
-using ScriptTaskExecutor.Net.Models.ScriptExecutor;
-using ScriptTaskExecutor.Net.Results;
-using System.Collections.Generic;
 
-namespace ScriptTaskExecutor.Net.Models.Services.ScriptTasks
+namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
     public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor) : IScriptTasksServices
     {

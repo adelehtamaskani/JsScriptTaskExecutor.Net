@@ -1,4 +1,4 @@
-﻿namespace ScriptTaskExecutor.Net.Results
+﻿namespace ScriptTaskExecutor.Net.Helpers.Results
 {
     public interface IResult
     {
