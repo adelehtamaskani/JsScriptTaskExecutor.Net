@@ -5,19 +5,19 @@
 
 ---
 
-## ✨ Features
+## Features
 
-- ✅ Execute JavaScript using the V8 engine (ClearScript)
-- 🔄 Strongly-typed Input/Output variable support
-- 📦 Inject reusable JavaScript libraries
-- ⏱️ Timeout control to prevent long-running scripts
-- 🧱 Clean architecture with services and MVC support
-- 🧪 Unit tested with xUnit
-- 📊 Web UI for managing script tasks
+- Execute JavaScript using the V8 engine (ClearScript)
+- Strongly-typed Input/Output variable support
+- Inject reusable JavaScript libraries
+- Timeout control to prevent long-running scripts
+- Clean architecture with services and MVC support
+- Unit tested with xUnit
+- Web UI for managing script tasks
 
 ---
 
-## 📦 Domain Entities
+## Domain Entities
 
 ```csharp
 public class ScriptTask
@@ -50,7 +50,7 @@ public class ScriptTaskVariable
 
 Use helper methods like DataTypeHelper.GetSystemType() and ScriptResultConverter.ToNativeObject() to ensure type safety and conversion.
 
-## 🧠 How It Works
+## How It Works
 The ScriptTaskExecutor class executes JavaScript scripts with support for:
 
 - Initializing input variables (primitive, object, list)
@@ -76,21 +76,20 @@ public class ScriptExecutionContext
     public int TimeoutMs { get; set; } = 30;
 }
 ```
-## ⚙️ Sample Usage
+## Sample Usage
 ``` csharp
 var context = new ScriptExecutionContext
 {
     Script = "sum = a + b;",
     Inputs = new()
     {
-        ["a"] = (DataTypesEnum.Number, 10),
-        ["b"] = (DataTypesEnum.Number, 20)
+        ["a"] = (DataTypesEnum.Int32, 10),
+        ["b"] = (DataTypesEnum.Int32, 20)
     },
     Outputs = new()
     {
-        ["sum"] = DataTypesEnum.Number
+        ["sum"] = DataTypesEnum.Int32
     },
-    Libraries = new List<string> { "utils.js" },
     TimeoutMs = 50
 };
 
@@ -99,7 +98,7 @@ var result = executor.ExecuteScript(context);
 
 Console.WriteLine(result["sum"]); // Output: 30
 ```
-## 🧪 Unit Testing
+## Unit Testing
 The project includes unit tests using **xUnit** for:
 
 - Input/output mapping
@@ -114,7 +113,7 @@ Run tests with:
 ``` bash
 dotnet test
 ```
-## 🖥️ MVC Interface
+## MVC Interface
 Web-based UI built with ASP.NET Core MVC for:
 
 - Creating/editing/deleting script tasks
@@ -123,23 +122,31 @@ Web-based UI built with ASP.NET Core MVC for:
 
 - Executing and previewing script results
 
-## 📁 Folder Structure
+## Folder Structure
 ``` bash
 ScriptTaskExecuter.Net/
-├── Domain/
-│   ├── ScriptTask.cs
-│   └── ScriptTaskVariable.cs
-├── Services/
-│   ├── ScriptTaskExecutor.cs
-│   └── ScriptExecutionContext.cs
-├── Web/
-│   └── Controllers/
+├── ScriptTaskExecutor.Engine/
+│   ├── DataTypes/
+│   ├── Executors/
+│       ├── IScriptTaskExecutor.cs
+│       ├── ScriptResultConverter.cs
+│       └── ScriptTaskExecutor.cs
+│   └── Models/
+├── ScriptTaskExecutor.Net/
+│   ├── Contexts/
+│   ├── Controllers/
+│   ├── Helpers/
+│   ├── Models/
+│   ├── Services/
 │   └── Views/
-├── Tests/
-│   └── ScriptTaskExecutorTests.cs
+├── ScriptTaskExecutor.Net.Test/
+│   ├── DeepEqualityComparer.cs
+│   ├── DictionaryComparer.cs
+│   └── ScriptTaskExecutorTest.cs
+│   
 ```
 
-## 🚀 Getting Started
+## Getting Started
 1. Clone the repo
 ``` bash
 git clone https://github.com/adelehtamaskani/JsScriptTaskExecuter.Net.git
@@ -160,7 +167,7 @@ dotnet run --project ScriptTaskExecutor.Net
 dotnet test
 
 ```
-## 🧰 Technologies Used
+## Technologies Used
 - .NET 8
 
 - ClearScript V8
@@ -171,5 +178,5 @@ dotnet test
 
 - xUnit
 
-## 🙋‍♂️ Contributions
+## Contributions
 Feel free to open issues or submit pull requests. Suggestions and improvements are always welcome!
