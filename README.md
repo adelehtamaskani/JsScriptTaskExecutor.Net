@@ -1,7 +1,7 @@
 
 # JsScriptTaskExecuter.Net
 
-**JsScriptTaskExecuter.Net** is a .NET-based JavaScript task execution engine powered by ClearScript V8. It supports safe script execution with input/output variable handling, library injection, timeout control, and is integrated into an MVC web application with full CRUD support for managing scripts.
+**JsScriptTaskExecuter.Net** is a .NET-based JavaScript task execution engine powered by Microsoft ClearScript V8. It supports safe script execution with input/output variable handling, library injection, timeout control, and is integrated into an MVC web application with full CRUD support for managing scripts.
 
 ---
 
@@ -137,6 +137,9 @@ ScriptTaskExecuter.Net/
 │   ├── Controllers/
 │   ├── Helpers/
 │   ├── Models/
+│       ├── Entities/
+│           ├── ScriptTask.cs
+│           └── ScriptTaskVariable.cs
 │   ├── Services/
 │   └── Views/
 ├── ScriptTaskExecutor.Net.Test/
@@ -170,7 +173,7 @@ dotnet test
 ## Technologies Used
 - .NET 8
 
-- ClearScript V8
+- Microsoft.ClearScript.V8
 
 - ASP.NET Core MVC
 
