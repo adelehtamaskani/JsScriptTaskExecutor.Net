@@ -12,7 +12,7 @@ namespace ScriptTaskExecutor.Net.Test
         public void ExecuteScript_Test(ScriptTaskExecutorDto data)
         {
             // arrange
-            var logger = new Mock<ILogger<ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor>>();
+            var logger = new Mock<ILogger<ScriptTaskExecutor.Engine.Executors.JsScriptTaskExecutor>>();
 
             var pathToLibraries = FindSolutionRelativePath(@"ScriptTaskExecutor.Net\Libraries");
 
@@ -36,7 +36,7 @@ namespace ScriptTaskExecutor.Net.Test
                 LibrariesPath = pathToLibraries
             };
 
-            var executor = new ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor(logger.Object, settings);
+            var executor = new ScriptTaskExecutor.Engine.Executors.JsScriptTaskExecutor(logger.Object, settings);
 
             // act
             var result = executor.ExecuteScript(new ScriptExecutionContext

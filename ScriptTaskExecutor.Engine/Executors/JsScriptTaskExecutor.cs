@@ -16,7 +16,7 @@ namespace ScriptTaskExecutor.Engine.Executors
     /// This class provides a safe execution environment for JavaScript scripts with type checking for input/output variables
     /// and execution timeout capabilities to prevent long-running scripts.
     /// </remarks>
-    public class ScriptTaskExecutor(ILogger<ScriptTaskExecutor> logger, ScriptTaskSettings settings): IScriptTaskExecutor
+    public class JsScriptTaskExecutor(ILogger<JsScriptTaskExecutor> logger, ScriptTaskSettings settings): IScriptTaskExecutor
     {
         private readonly string _libraryFolderPath = settings.LibrariesPath;
         /// <summary>

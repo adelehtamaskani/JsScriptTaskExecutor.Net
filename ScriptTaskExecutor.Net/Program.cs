@@ -14,7 +14,7 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IScriptTasksServices, ScriptTasksServices>();
-builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Engine.Executors.ScriptTaskExecutor>();
+builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Engine.Executors.JsScriptTaskExecutor>();
 
 var settings = builder.Configuration.GetSection("ScriptTask").Get<ScriptTaskSettings>();
 // Convert to absolute path
