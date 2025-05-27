@@ -4,6 +4,6 @@ namespace ScriptTaskExecutor.Engine.Executors
 {
     public interface IScriptTaskExecutor
     {
-        Dictionary<string, object?> ExecuteScript(ScriptExecutionContext context);
+        Task<Dictionary<string, object?>> ExecuteScript(ScriptExecutionContext context);
     }
 }

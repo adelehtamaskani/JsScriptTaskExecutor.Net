@@ -201,52 +201,32 @@ namespace ScriptTaskExecutor.Engine.DataTypes
 
             // Handle common collection interfaces:IEnumerable<T>, List<T>, ICollection<T>, IList<T>
             //and recursively validate elements
-
-            Type enumerableInterface = expectedType
-                .GetInterfaces()
-                .FirstOrDefault(i => i.IsGenericType &&
-                                     i.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
-                                     i.GetGenericTypeDefinition() == typeof(List<>) ||
-                                     i.GetGenericTypeDefinition() == typeof(ICollection<>) ||
-                                     i.GetGenericTypeDefinition() == typeof(IList<>)
-                                );
-
-            if (enumerableInterface != null)
+            if (expectedType.IsGenericType)
             {
-                Type elementType = enumerableInterface.GetGenericArguments()[0];
-                if (value is System.Collections.IEnumerable enumerable)
+                Type enumerableInterface = expectedType
+                        .GetInterfaces()
+                        .FirstOrDefault(i => i.IsGenericType &&
+                                             i.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                                             i.GetGenericTypeDefinition() == typeof(List<>) ||
+                                             i.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                                             i.GetGenericTypeDefinition() == typeof(IList<>)
+                                        );
+
+                if (enumerableInterface != null)
                 {
-                    foreach (var item in enumerable)
+                    Type elementType = enumerableInterface.GetGenericArguments()[0];
+                    if (value is System.Collections.IEnumerable enumerable)
                     {
-                        if (!IsCompatibleType(elementType.BaseType ?? elementType, item))
-                            return false;
+                        foreach (var item in enumerable)
+                        {
+                            if (!IsCompatibleType(elementType.BaseType ?? elementType, item))
+                                return false;
+                        }
+                        return true;
                     }
-                    return true;
                 }
             }
-
-            // Handle common collection interfaces: List<>, ICollection<>, IList<>
-            //if (expectedType.IsGenericType)
-            //{
-            //    Type expectedGenericDef = expectedType.GetGenericTypeDefinition();
-            //    if (expectedGenericDef == typeof(List<>) ||
-            //        expectedGenericDef == typeof(ICollection<>) ||
-            //        expectedGenericDef == typeof(IList<>))
-            //    {
-            //        Type elementType = expectedType.GetGenericArguments()[0];
-
-            //        if (value is System.Collections.IEnumerable enumerable)
-            //        {
-            //            foreach (var item in enumerable)
-            //            {
-            //                if (!IsCompatibleType(elementType.BaseType ?? elementType, item))
-            //                    return false;
-            //            }
-            //            return true;
-            //        }
-            //    }
-            //}
-
+            
             // Handle IDictionary<TKey, TValue>
             if (expectedType.IsGenericType &&
                 expectedType.GetGenericTypeDefinition() == typeof(IDictionary<,>))

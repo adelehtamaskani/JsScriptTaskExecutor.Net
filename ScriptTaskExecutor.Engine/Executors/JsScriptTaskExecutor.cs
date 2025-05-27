@@ -6,6 +6,7 @@ using ScriptTaskExecutor.Engine.DataTypes;
 using ScriptTaskExecutor.Engine.Models;
 using System.Collections;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace ScriptTaskExecutor.Engine.Executors
 {
@@ -52,7 +53,7 @@ namespace ScriptTaskExecutor.Engine.Executors
         /// 5. Handles null and undefined values appropriately
         /// 6. Returns the output values or throws appropriate exceptions for errors
         /// </remarks>
-        public Dictionary<string, object?> ExecuteScript(ScriptExecutionContext context)
+        public async Task<Dictionary<string, object?>> ExecuteScript(ScriptExecutionContext context)
         {
             var results = new Dictionary<string, object?>();
 
@@ -60,8 +61,6 @@ namespace ScriptTaskExecutor.Engine.Executors
 
             // Inject input variables
             InjectInputVariables(context.Inputs, engine);
-
-            var cancellationTokenSource = new CancellationTokenSource(context.TimeoutMs);
 
             try
             {
@@ -80,7 +79,17 @@ namespace ScriptTaskExecutor.Engine.Executors
                 }
 
                 // Execute main script
-                engine.Execute(context.Script);
+                // Use Task.Run to allow cancellation with timeout
+                var execTask = Task.Run(() =>
+                {
+                    engine.Execute(context.Script);
+                });
+
+                // Wait for the task with timeout
+                if (!execTask.Wait(context.TimeoutMs))
+                {
+                    throw new OperationCanceledException($"Script Execution exceeded the timeout of {context.TimeoutMs}ms.");
+                }
 
                 // Extract output variables
                 foreach (var (name, type) in context.Outputs)

@@ -74,7 +74,7 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 
             try
             {
-                var scriptTaskOutputs = _scriptTaskExecutor.ExecuteScript(new ScriptExecutionContext
+                var scriptTaskOutputs = await _scriptTaskExecutor.ExecuteScript(new ScriptExecutionContext
                 {
                     Script = scriptTask.Statement,
                     Inputs = inputExecVariables.ToDictionary(

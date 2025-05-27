@@ -356,7 +356,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
         public string Script { get; set; }
         public Dictionary<string, (DataTypesEnum Type, object? DefaultValue)> InputVariables {get;set;}
         public Dictionary<string, DataTypesEnum> OutputVariables {get;set;}
-        public int TimeoutMs {get;set;}
+        public int TimeoutMs { get; set; } = 30;
         public Dictionary<string, object?> Outputs {get;set;}
         public List<string>? libraryFiles { get; set; }
     }
