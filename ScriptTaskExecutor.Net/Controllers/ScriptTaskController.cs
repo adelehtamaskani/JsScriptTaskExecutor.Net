@@ -1,12 +1,17 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ScriptTaskExecutor.Engine.Models;
 using ScriptTaskExecutor.Net.Helpers.Extensions;
+using ScriptTaskExecutor.Net.Models;
 using ScriptTaskExecutor.Net.Services.ScriptTasks;
 
 namespace ScriptTaskExecutor.Net.Controllers
 {
-    public class ScriptTaskController(IScriptTasksServices _scriptTaskServices) : Controller
+    public class ScriptTaskController(IScriptTasksServices _scriptTaskServices, ScriptTaskSettings settings) : Controller
     {
+        private readonly string _libraryFolderPath = settings.LibrariesPath;
+        private readonly List<string> AllowedExtensions = settings.AllowedExtensions;
+        private readonly long MaxFileSize = settings.MaxFileSize;
+
         // GET: ScriptTaskController
         public async Task<ActionResult> Index()
         {
@@ -32,8 +37,14 @@ namespace ScriptTaskExecutor.Net.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(ScriptTaskDto model)
+        public async Task<ActionResult> Create(ScriptTaskViewModel model)
         {
+            if (model.UploadedLibraries != null && model.UploadedLibraries.Any())
+            {
+                ValidateFiles(model.UploadedLibraries);
+
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.Failed = true;
@@ -42,27 +53,95 @@ namespace ScriptTaskExecutor.Net.Controllers
                 return View(model);
             }
 
-            var result = await _scriptTaskServices.Add(model);
+            var fileNames = new List<string>();
+            if(model.UploadedLibraries != null && model.UploadedLibraries.Any())
+            {
+                fileNames = await UploadFiles(model.UploadedLibraries);
+            }
+
+            var result = await _scriptTaskServices.Add(new ScriptTaskDto
+            {
+                Name = model.Name,
+                Statement = model.Statement,
+                Variables = model.Variables,
+                Libraries = fileNames,
+            });
             ViewBag.Failed = result.Failed;
             ViewBag.Message = result.Message;
             return View(model);
         }
 
+        private void ValidateFiles(List<IFormFile> files)
+        {
+            foreach (var file in files)
+            {
+                var extension = Path.GetExtension(file.FileName.ToLowerInvariant());
+                if (!AllowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError("Libraries", $"File Type {extension} is not allowed.");
+                    continue;
+                }
+
+                if (file.Length > (MaxFileSize * 1024 * 1024))
+                {
+                    ModelState.AddModelError("Libraries", $"File {file.FileName} exceeds {MaxFileSize}MB limit.");
+                    continue;
+                }
+            }
+        }
+
+        private async Task<List<string>> UploadFiles(List<IFormFile> files)
+        {
+            var fileNames = new List<string>();
+            var uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), _libraryFolderPath);
+            if (!Directory.Exists(uploadFolder))
+                Directory.CreateDirectory(uploadFolder);
+
+            foreach (var file in files)
+            {
+                var uniqueFileName = Guid.NewGuid() + "_" + file.FileName;
+                var filePath = Path.Combine(uploadFolder, uniqueFileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                fileNames.Add(uniqueFileName);
+            }
+
+            return fileNames;
+        }
+
         public async Task<ActionResult> Edit(int id)
         {
             var result = await _scriptTaskServices.Get(id);
-            return View(result.Data);
+            var scriptTask = result.Data;
+            return View(new ScriptTaskViewModel
+            {
+                Id = scriptTask.Id,
+                Name = scriptTask.Name,
+                Statement = scriptTask.Statement,
+                Variables = scriptTask.Variables,
+                Libraries = scriptTask.Libraries,
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(int id, ScriptTaskDto model)
+        public async Task<ActionResult> Edit(int id, ScriptTaskViewModel model)
         {
             if (id != model.Id)
             {
                 return BadRequest();
             }
 
+            if (model.UploadedLibraries != null && model.UploadedLibraries.Any())
+            {
+                ValidateFiles(model.UploadedLibraries);
+
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.Failed = true;
@@ -71,7 +150,24 @@ namespace ScriptTaskExecutor.Net.Controllers
                 return View(model);
             }
 
-            var result = await _scriptTaskServices.Update(model);
+            var fileNames = new List<string>();
+            if (model.UploadedLibraries != null && model.UploadedLibraries.Any())
+            {
+                fileNames = await UploadFiles(model.UploadedLibraries);
+            }
+
+            if (model.Libraries != null && model.Libraries.Any())
+                fileNames.AddRange(model.Libraries);
+
+            var result = await _scriptTaskServices.Update(new ScriptTaskDto
+            {
+                Id = model.Id,
+                Name = model.Name,
+                Statement = model.Statement,
+                Variables = model.Variables,
+                Libraries = fileNames,
+            });
+
             ViewBag.Failed = result.Failed;
             ViewBag.Message = result.Message;
             return View(model);
@@ -118,6 +214,21 @@ namespace ScriptTaskExecutor.Net.Controllers
             ViewBag.Failed = result.Failed;
             ViewBag.Message = result.Message;
             return View(result.Failed ? model : result.Data);
+        }
+
+        [HttpGet("DownloadFile")]
+        public IActionResult DownloadFile(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return BadRequest("Invalid file name.");
+
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), _libraryFolderPath, fileName);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound("File not found.");
+
+            var contentType = "application/octet-stream";
+            return PhysicalFile(filePath, contentType, fileName.Split('_')[1]);
         }
 
     }

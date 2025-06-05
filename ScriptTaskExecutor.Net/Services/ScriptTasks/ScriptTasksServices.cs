@@ -8,8 +8,9 @@ using ScriptTaskExecutor.Net.Models.Entities;
 
 namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
-    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor) : IScriptTasksServices
+    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor, ScriptTaskSettings settings) : IScriptTasksServices
     {
+        private readonly string _libraryFolderPath = settings.LibrariesPath;
         public async Task<Result> Add(ScriptTaskDto scriptTaskDto)
         {
             if(await _context.ScriptTasks
@@ -20,6 +21,7 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
             {
                 Name = scriptTaskDto.Name,
                 Statement = scriptTaskDto.Statement,
+                Libraries = scriptTaskDto.Libraries,
                 ScriptTaskVariables = scriptTaskDto.Variables.Select(x=> new ScriptTaskVariable
                 {
                     Name = x.Name,
@@ -39,6 +41,13 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
             if (scriptTask is null) return Result.Fail("the scriptTask not found", StatusCodes.Status404NotFound);
             _context.ScriptTasks.Remove(scriptTask);
             await _context.SaveChangesAsync();
+
+            // Remove library files from the Libraries folder
+            if (scriptTask.Libraries != null && scriptTask.Libraries.Any())
+            {
+                DeleteLibraryFiles(scriptTask.Libraries);
+            }
+
             return Result.Success("deleted successfully");
         }
 
@@ -85,6 +94,7 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                         v => v.Name,
                         v => v.Type
                     ),
+                    Libraries = scriptTask.Libraries,
                 });
                 var scriptTaskDto = new ScriptTaskDto
                 {
@@ -134,6 +144,7 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                 Id = id,
                 Name = scriptTask.Name,
                 Statement = scriptTask.Statement,
+                Libraries = scriptTask.Libraries,
                 Variables = scriptTask.ScriptTaskVariables.Select(x=> new VariableDto
                 {
                     Id = x.Id,
@@ -155,6 +166,7 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                     Id = x.Id,
                     Name = x.Name,
                     Statement = x.Statement,
+                    Libraries = x.Libraries,
                     Variables = x.ScriptTaskVariables.Select(v => new VariableDto
                     {
                         Id = x.Id,
@@ -180,9 +192,14 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                 .AnyAsync(x => x.Id != scriptTask.Id && x.Name.Trim().ToLower() == scriptTaskDto.Name.Trim().ToLower()))
                 return Result.Fail("the scriptTask Name is duplicate", StatusCodes.Status400BadRequest);
 
+            var deletedLibraries = scriptTask.Libraries?
+                .Where(x => scriptTaskDto.Libraries != null && !scriptTaskDto.Libraries.Contains(x))
+                .ToList();
+
             scriptTask.ScriptTaskVariables.Clear();
             scriptTask.Name = scriptTaskDto.Name;
             scriptTask.Statement = scriptTaskDto.Statement;
+            scriptTask.Libraries = scriptTaskDto.Libraries;
             scriptTask.ScriptTaskVariables = scriptTaskDto.Variables.Select(x => new ScriptTaskVariable
             {
                 Name = x.Name,
@@ -191,8 +208,26 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                 Input = x.Input,
                 Output = x.Output,
             }).ToList();
+
             await _context.SaveChangesAsync();
+
+            // Remove deleted files from the Libraries folder
+            if (deletedLibraries != null && deletedLibraries.Any())
+            {
+                DeleteLibraryFiles(deletedLibraries);
+            }
+
             return Result.Success("edited successfully");
+        }
+
+        private void DeleteLibraryFiles(List<string> deletedLibraries)
+        {
+            foreach (var deletedLib in deletedLibraries)
+            {
+                var path = Path.Combine(Directory.GetCurrentDirectory(), _libraryFolderPath, deletedLib);
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
         }
     }
 }

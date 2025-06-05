@@ -15,6 +15,7 @@
             <th>Name</th>
             <th>Statement</th>
             <th>Variables</th>
+            <th>Libraries</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -35,6 +36,21 @@
                     else
                     {
                         <span class="text-muted">No variables</span>
+                    }
+                </td>
+                <td>
+                    @if (task.Libraries != null && task.Libraries.Any())
+                    {
+                        foreach (var libraryName in task.Libraries)
+                        {
+                            <a href="/DownloadFile?fileName=@libraryName" download">@libraryName.Split('_')[1]</a>
+
+                            <br />
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">No Libraries</span>
                     }
                 </td>
                 <td>

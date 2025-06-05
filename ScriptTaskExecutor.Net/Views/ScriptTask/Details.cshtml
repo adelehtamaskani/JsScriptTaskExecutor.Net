@@ -26,6 +26,25 @@
                 <pre>@Model.Statement</pre> <!-- Use <pre> to maintain line breaks -->
             </dd>
         </dl>
+        @if (@Model.Libraries != null && @Model.Libraries.Any())
+        {
+            <dl class="row">
+                <dt class="col-sm-2">
+                    <label asp-for="Libraries"></label>
+                </dt>
+                @foreach (var lib in Model.Libraries)
+                {
+                    <dd data-filename="@lib" class="col-sm-10 m-2">
+                        <a href="/DownloadFile?fileName=@lib" target="_blank">@lib.Split('_')[1]</a>
+                    </dd>
+                }
+            </dl>
+            
+        }
+        else
+        {
+            <p class="text-muted">No Libraries</p>
+        }
     </div>
 
     @if (Model.Variables.Any())
@@ -57,7 +76,7 @@
     }
     else
     {
-        <p>No variables assigned to this script task.</p>
+        <p class="text-muted">No variables assigned to this script task.</p>
     }
 
     <div class="mt-3">
