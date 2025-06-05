@@ -186,7 +186,7 @@ namespace ScriptTaskExecutor.Engine.DataTypes
                 return true;
 
             // Handle numeric type compatibility
-            if (IsNumericType(expectedType) && IsNumericType(valueType))
+            if (IsAllowedNumericConversion(valueType, expectedType))
             {
                 // You might want to add specific rules here about which numeric conversions you allow
                 return true;
@@ -259,6 +259,52 @@ namespace ScriptTaskExecutor.Engine.DataTypes
                    type == typeof(byte) || type == typeof(ulong) || type == typeof(ushort) ||
                    type == typeof(uint) || type == typeof(sbyte);
         }
+
+        private static bool IsAllowedNumericConversion(Type from, Type to)
+        {
+            from = Nullable.GetUnderlyingType(from) ?? from;
+            to = Nullable.GetUnderlyingType(to) ?? to;
+
+            if (from == to)
+                return true;
+
+            // Widening numeric conversions allowed:
+            if (from == typeof(byte))
+                return to == typeof(short) || to == typeof(ushort) ||
+                       to == typeof(int) || to == typeof(uint) ||
+                       to == typeof(long) || to == typeof(ulong) ||
+                       to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(short))
+                return to == typeof(int) || to == typeof(long) ||
+                       to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(ushort))
+                return to == typeof(int) || to == typeof(uint) || to == typeof(long) || to == typeof(ulong) ||
+                       to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(int))
+                return to == typeof(long) ||
+                       to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(uint))
+                return to == typeof(long) || to == typeof(ulong) ||
+                       to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(long))
+                return to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(ulong))
+                return to == typeof(float) || to == typeof(double) || to == typeof(decimal);
+
+            if (from == typeof(float))
+                return to == typeof(double);
+
+            // No other widening conversions allowed
+            return false;
+        }
+
+
     }
-    
+
 }

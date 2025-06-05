@@ -27,9 +27,9 @@ namespace ScriptTaskExecutor.Net.Test
             Assert.True(Directory.Exists(pathToLibraries), "Libraries folder not found.");
 
             // assert for Library injection correctness
-            if (data.libraryFiles != null && data.libraryFiles.Any())
+            if (data.LibraryFiles != null && data.LibraryFiles.Any())
             {
-                foreach (var file in data.libraryFiles)
+                foreach (var file in data.LibraryFiles)
                 {
                     var jsFile = Path.Combine(pathToLibraries, file);
                     Assert.True(File.Exists(jsFile), $"{file} not found.");
@@ -51,7 +51,7 @@ namespace ScriptTaskExecutor.Net.Test
                 Script = data.Script,
                 Inputs = data.InputVariables,
                 Outputs = data.OutputVariables,
-                Libraries = data.libraryFiles,
+                Libraries = data.LibraryFiles,
                 TimeoutMs = data.TimeoutMs
             });
 

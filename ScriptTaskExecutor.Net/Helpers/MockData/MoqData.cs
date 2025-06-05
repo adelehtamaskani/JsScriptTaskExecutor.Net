@@ -82,7 +82,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                         { "date", (DataTypesEnum.String, "2024-04-18") },
                     }, OutputVariables = new Dictionary<string, DataTypesEnum>
                     {
-                        {"year", DataTypesEnum.Int16 },
+                        {"year", DataTypesEnum.Int32 },
                     }, Outputs = new Dictionary<string, object?>
                     {
                         {"year", 2024 },
@@ -103,7 +103,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                         { "fruits", (DataTypesEnum.List, new List<string> { "apple", "banana", "orange", "grape" } ) },
                     }, OutputVariables = new Dictionary<string, DataTypesEnum>
                     {
-                        {"count", DataTypesEnum.Int16 },
+                        {"count", DataTypesEnum.Int32 },
                     }, Outputs = new Dictionary<string, object?>
                     {
                         {"count", 4 },
@@ -202,8 +202,8 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                         {"y", (DataTypesEnum.Int16, 1) },
                     }, OutputVariables = new Dictionary<string, DataTypesEnum>
                     {
-                        {"x", DataTypesEnum.Int16 },
-                        {"z", DataTypesEnum.Int16 },
+                        {"x", DataTypesEnum.Int32 },
+                        {"z", DataTypesEnum.Int32 },
                     }, Outputs = new Dictionary<string, object?>
                     {
                         {"x", 3 },
@@ -219,19 +219,19 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                 {
                     Script = @"
                         var x = Math.pow(base, exponent)
-                        var y = Math.sqrt(x)
+                        var y = Math.round(Math.sqrt(x) * 100) / 100
                     ", InputVariables = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
                     {
                         {"base", (DataTypesEnum.Int16, 2) },
-                        {"exponent", (DataTypesEnum.Int16, 2) },
+                        {"exponent", (DataTypesEnum.Int16, 3) },
                     }, OutputVariables = new Dictionary<string, DataTypesEnum>
                     {
-                        {"x", DataTypesEnum.Int16 },
-                        {"y", DataTypesEnum.Int16 },
+                        {"x", DataTypesEnum.Int32 },
+                        {"y", DataTypesEnum.Double },
                     }, Outputs = new Dictionary<string, object?>
                     {
-                        {"x", 4 },
-                        {"y", 2 },
+                        {"x", 8 },
+                        {"y", 2.83 },
                     },
                 }
             };
@@ -252,7 +252,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                     {
                         {"formattedDate", DateTime.Now.ToString("yyyy-MM-dd") },
                     },
-                    libraryFiles = new List<string>
+                    LibraryFiles = new List<string>
                     {
                         "dayjs.min.js" // File names relative to the 'Libraries' folder
                     },
@@ -283,7 +283,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                             }
                         },
                     },
-                    libraryFiles = new List<string>
+                    LibraryFiles = new List<string>
                     {
                         "lodash.min.js" // File names relative to the 'Libraries' folder
                     },
@@ -310,7 +310,7 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                     {
                         {"mergedObj", JsonSerializer.Serialize(new { a = 1, b = 2 }) },
                     },
-                    libraryFiles = new List<string>
+                    LibraryFiles = new List<string>
                     {
                         "lodash.min.js" // File names relative to the 'Libraries' folder
                     },
@@ -335,14 +335,14 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                         {"mergedObj", new { a = 1, b = 2 }},
 
                     },
-                    libraryFiles = new List<string>
+                    LibraryFiles = new List<string>
                     {
                         "lodash.min.js" // File names relative to the 'Libraries' folder
                     },
                 }
             };
 
-            
+
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -358,6 +358,6 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
         public Dictionary<string, DataTypesEnum> OutputVariables {get;set;}
         public int TimeoutMs { get; set; } = 30;
         public Dictionary<string, object?> Outputs {get;set;}
-        public List<string>? libraryFiles { get; set; }
+        public List<string>? LibraryFiles { get; set; }
     }
 }
