@@ -4,6 +4,7 @@
 **JsScriptTaskExecuter.Net** is a .NET-based JavaScript task execution engine powered by Microsoft ClearScript V8. It features a decoupled architecture with a reusable execution engine (ScriptTaskExecutor.Engine) and an MVC web application for full CRUD support. It supports safe script execution with input/output variable handling, library injection, timeout control, and dynamic script management.
 It is particularly useful for executing script tasks in BPMN or workflow engines where dynamic logic is required. It also supports user-defined business rules, allowing domain experts to manage and update logic without modifying application code. This makes it valuable for scenarios where business logic needs to be externally configurable or frequently updated.
 Additionally, it can be used to script behaviors in games or simulation engines by enabling runtime customization of entity behavior—for example, adding behavior to game objects via scripts (e.g., NPC logic).
+
 ---
 
 ## Features
