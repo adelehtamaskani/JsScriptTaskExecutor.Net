@@ -19,7 +19,7 @@ namespace ScriptTaskExecutor.Engine.Executors
     /// </remarks>
     public class JsScriptTaskExecutor(ILogger<JsScriptTaskExecutor> logger, ScriptTaskSettings settings): IScriptTaskExecutor
     {
-        private readonly string _libraryFolderPath = settings.LibrariesPath;
+        private readonly ScriptTaskSettings _settings = settings;
         /// <summary>
         /// Executes JavaScript scripts using the V8 engine with support for input/output variables, library injection, and timeout control.
         /// </summary>
@@ -67,12 +67,11 @@ namespace ScriptTaskExecutor.Engine.Executors
                 // Inject libraries
                 if (context.Libraries != null)
                 {
+                    ValidateLibraries(context.Libraries);
+
                     foreach (var file in context.Libraries)
                     {
-                        var fullPath = Path.Combine(_libraryFolderPath, file);
-                        if (!File.Exists(fullPath))
-                            throw new FileNotFoundException($"Library not found: {fullPath}");
-
+                        var fullPath = Path.Combine(_settings.LibrariesPath, file);
                         var libCode = File.ReadAllText(fullPath);
                         engine.Execute(libCode);
                     }
@@ -140,6 +139,30 @@ namespace ScriptTaskExecutor.Engine.Executors
             {
                 logger.LogError(ex, $"Unexpected error during script execution: {ex.Message}\n{context.Script}");
                 throw;
+            }
+        }
+
+        private void ValidateLibraries(List<string> libraries)
+        {
+            foreach (var file in libraries)
+            {
+                var fullPath = Path.Combine(_settings.LibrariesPath, file);
+
+                // check file exsitence
+                if (!File.Exists(fullPath))
+                    throw new FileNotFoundException($"Library file not found: {fullPath}");
+
+                // check file extenstion
+                var ext = Path.GetExtension(fullPath);
+                if (!_settings.AllowedExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(
+                        $"Library '{file}' has unsupported extension '{ext}.' Allowed: {string.Join(", ", _settings.AllowedExtensions)}");
+
+                // check file size
+                var fileSize = new FileInfo(fullPath).Length;
+                if (fileSize > _settings.MaxFileSize)
+                    throw new InvalidOperationException(
+                        $"Library '{file}' exceeds max file size of {_settings.MaxFileSize} bytes (Actual: {fileSize}.)");
             }
         }
 

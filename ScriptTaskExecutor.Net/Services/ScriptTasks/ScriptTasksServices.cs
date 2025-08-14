@@ -8,7 +8,7 @@ using ScriptTaskExecutor.Net.Models.Entities;
 
 namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
-    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor, ScriptTaskSettings settings) : IScriptTasksServices
+    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor, ScriptTaskSettingsDto settings) : IScriptTasksServices
     {
         private readonly string _libraryFolderPath = settings.LibrariesPath;
         public async Task<Result> Add(ScriptTaskDto scriptTaskDto)

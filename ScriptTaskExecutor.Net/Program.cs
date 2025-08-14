@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using ScriptTaskExecutor.Engine;
 using ScriptTaskExecutor.Engine.Executors;
 using ScriptTaskExecutor.Engine.Models;
+using ScriptTaskExecutor.Net;
 using ScriptTaskExecutor.Net.Contexts;
 using ScriptTaskExecutor.Net.Services.ScriptTasks;
+using System;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,11 +17,17 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IScriptTasksServices, ScriptTasksServices>();
-builder.Services.AddScoped<IScriptTaskExecutor, ScriptTaskExecutor.Engine.Executors.JsScriptTaskExecutor>();
 
-var settings = builder.Configuration.GetSection("ScriptTask").Get<ScriptTaskSettings>();
+var settings = builder.Configuration.GetSection("ScriptTask").Get<ScriptTaskSettingsDto>();
 // Convert to absolute path
-settings.LibrariesPath = Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
+settings.LibrariesPath = Path.IsPathRooted(settings.LibrariesPath)
+            ? settings.LibrariesPath
+            : Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
+
+//settings.LibrariesPath = Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
+
+builder.Services.AddScriptTaskExecutor(settings.LibrariesPath);
+
 builder.Services.AddSingleton(settings);
 
 var app = builder.Build();

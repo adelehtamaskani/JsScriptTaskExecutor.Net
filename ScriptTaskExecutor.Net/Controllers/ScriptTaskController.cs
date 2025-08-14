@@ -6,7 +6,7 @@ using ScriptTaskExecutor.Net.Services.ScriptTasks;
 
 namespace ScriptTaskExecutor.Net.Controllers
 {
-    public class ScriptTaskController(IScriptTasksServices _scriptTaskServices, ScriptTaskSettings settings) : Controller
+    public class ScriptTaskController(IScriptTasksServices _scriptTaskServices, ScriptTaskSettingsDto settings) : Controller
     {
         private readonly string _libraryFolderPath = settings.LibrariesPath;
         private readonly List<string> AllowedExtensions = settings.AllowedExtensions;

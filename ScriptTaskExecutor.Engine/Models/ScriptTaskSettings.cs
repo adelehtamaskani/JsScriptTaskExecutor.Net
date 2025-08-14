@@ -3,7 +3,7 @@
     public class ScriptTaskSettings
     {
         public string LibrariesPath { get; set; } = string.Empty;
-        public List<string> AllowedExtensions { get; set; } = new();
-        public long MaxFileSize { get; set; }
+        internal List<string> AllowedExtensions { get; } = new() { ".js" };
+        internal long MaxFileSize { get; } = 5 * (1024 * 1024); // Default 5 MB
     }
 }

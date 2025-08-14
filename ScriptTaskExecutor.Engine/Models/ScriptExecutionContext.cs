@@ -19,7 +19,7 @@ namespace ScriptTaskExecutor.Engine.Models
         public Dictionary<string, DataTypesEnum> Outputs { get; set; } = new();
 
         /// <summary>
-        /// Optional list of library filenames to inject before script execution.
+        /// Optional list of library filenames to inject before script execution. (only js files supported)
         /// </summary>
         public List<string>? Libraries { get; set; }
 
