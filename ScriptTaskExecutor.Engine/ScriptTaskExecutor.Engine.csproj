@@ -3,7 +3,42 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+	  
+	<!-- NuGet metadata -->
+	<PackageId>JsScriptTaskExecutor.Net</PackageId>
+	<Version>1.0.0</Version>
+	<!-- use SemVer: MAJOR.MINOR.PATCH -->
+	<Authors>Adeleh Tamaskani Zahedi</Authors>
+	<Company></Company>
+	<Title>JsScriptTaskExecutor.Net</Title>
+	<Description>.NET library to safely execute JavaScript scripts using Microsoft ClearScript V8, with strongly-typed inputs/outputs, timeout control, and dynamic library injection. Ideal for BPMN workflows, business rules, or runtime scripting in applications and simulations.</Description>
+	<PackageTags>JavaScript; ClearScript; V8; ScriptExecutor; BPMN; Workflow; RuntimeScripting; BusinessRules; .NET; .NET8</PackageTags>
+	<RepositoryUrl>https://github.com/adelehtamaskani/JsScriptTaskExecutor.Net</RepositoryUrl>
+	<RepositoryType>git</RepositoryType>
+	<PackageProjectUrl>https://github.com/adelehtamaskani/JsScriptTaskExecutor.Net</PackageProjectUrl>
+
+	<!-- Your package license (SPDX) -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+
+    <!-- Show readme on NuGet -->
+    <PackageReadmeFile>ScriptTaskExecutor.README.md</PackageReadmeFile>
+
+    <!-- Optional: show an icon on NuGet -->
+	  <!--<PackageIcon>icon.png</PackageIcon>-->
+
+	  <!-- Ensure packable -->
+    <IsPackable>true</IsPackable>
+
+	<!-- Quality-of-life -->
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	<IncludeSymbols>true</IncludeSymbols>
+	<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	<PublishRepositoryUrl>true</PublishRepositoryUrl>
+	<EmbedUntrackedSources>true</EmbedUntrackedSources>
+	<Deterministic>true</Deterministic>
+	<Nullable>enable</Nullable>
+	<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
+	  
   </PropertyGroup>
 
   <ItemGroup>
@@ -12,4 +47,14 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.1" />
   </ItemGroup>
 
+	<!-- Pack readme, icon, and license/notice files -->
+	<ItemGroup>
+		<None Include="ScriptTaskExecutor.README.md" Pack="true" PackagePath="" />
+		<!--<None Include="icon.png" Pack="true" PackagePath="" Condition="Exists('icon.png')" />-->
+		<None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
+		<None Include="licenses\**\*" Pack="true" PackagePath="licenses\" />
+		<None Include="LICENSE" Pack="true" PackagePath="\" />
+	</ItemGroup>
+	
+	
 </Project>
