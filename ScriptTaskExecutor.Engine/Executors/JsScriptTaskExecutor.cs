@@ -52,6 +52,26 @@ namespace ScriptTaskExecutor.Engine.Executors
         /// 4. Validates output variables against their expected types
         /// 5. Handles null and undefined values appropriately
         /// 6. Returns the output values or throws appropriate exceptions for errors
+        /// <b>Important:</b> Any JavaScript variable you expect to retrieve as an output variable must be declared with <c>var</c>.
+        /// In JavaScript, <c>let</c> and <c>const</c> are block-scoped and are not attached to the global object, so they cannot
+        /// be accessed from C# via <c>engine.Script</c>.  
+        /// 
+        /// Example (works):
+        /// <code>
+        /// var result = inputValue * 2;
+        /// </code>
+        /// 
+        /// Example (will not work):
+        /// <code>
+        /// let result = inputValue * 2;
+        /// const result = inputValue * 2;
+        /// </code>
+        /// 
+        /// If you must use <c>let</c> or <c>const</c>, explicitly assign the value to <c>globalThis</c>:
+        /// <code>
+        /// let result = inputValue * 2;
+        /// globalThis.result = result;
+        /// </code>
         /// </remarks>
         public async Task<Dictionary<string, object?>> ExecuteScript(ScriptExecutionContext context)
         {
