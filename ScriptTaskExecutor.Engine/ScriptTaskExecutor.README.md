@@ -2,8 +2,6 @@
 
 A .NET library powered by the **Microsoft ClearScript V8** engine to safely execute JavaScript scripts, with strongly-typed inputs/outputs, timeout control, and dynamic library injection. It is particularly useful for executing **script tasks in BPMN or workflow engines** where dynamic logic is required.
 
----
-
 ## Features
 
 - Execute JavaScript using the **V8 engine** (via ClearScript)
@@ -11,8 +9,6 @@ A .NET library powered by the **Microsoft ClearScript V8** engine to safely exec
 - Inject reusable JavaScript libraries at runtime
 - Timeout control to prevent long-running or stuck scripts
 - Type-safe conversions between script and .NET types
-
----
 
 ## Installation
 
@@ -26,7 +22,6 @@ Or using the NuGet Package Manager:
 ```bash
 PM> Install-Package JsScriptTaskExecutor.Net
 ```
---- 
 
 ## 🛠 Quick Start (Package Usage)
 1. Register the service in your Program.cs:
@@ -89,14 +84,11 @@ Any JavaScript variable you expect to retrieve as an **output variable** must be
 In JavaScript, `let` and `const` are **block-scoped** and are **not** attached to the global object,
 so they will not be accessible from the .NET side after script execution.
 
----
-
 ### Why this is required
 
 When the V8 engine executes your script, only variables declared with `var` at the top level are added as properties
 of the global object. Variables declared with `let` or `const` live in the script’s internal scope and are not visible outside the script.
 
----
 ### ✅ Example (works)
 ```javascript
 var result = inputValue * 2;

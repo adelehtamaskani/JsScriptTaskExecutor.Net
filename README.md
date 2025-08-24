@@ -3,8 +3,6 @@
 
 **JsScriptTaskExecuter.Net** is a .NET library powered by the **Microsoft ClearScript V8** engine to safely execute JavaScript scripts, with strongly-typed inputs/outputs, timeout control, and dynamic library injection. It is particularly useful for executing **script tasks in BPMN or workflow engines** where dynamic logic is required.
 
----
-
 ## ✨ Features
 
 - Execute JavaScript using Microsoft ClearScript V8 engine
@@ -14,8 +12,6 @@
 - Type-safe conversions between JS and .NET types
 - Fully unit-tested core engine (xUnit)
 - MVC sample app for script task CRUD and live execution
-
----
 
 ## 📦 NuGet Package Installation
 
@@ -29,7 +25,6 @@ Or using the NuGet Package Manager:
 ```bash
 PM> Install-Package JsScriptTaskExecutor.Net
 ```
---- 
 
 ## 🛠 Quick Start (Package Usage)
 1. Register the service in your Program.cs:
@@ -92,14 +87,11 @@ Any JavaScript variable you expect to retrieve as an **output variable** must be
 In JavaScript, `let` and `const` are **block-scoped** and are **not** attached to the global object,
 so they will not be accessible from the .NET side after script execution.
 
----
-
 ### Why this is required
 
 When the V8 engine executes your script, only variables declared with `var` at the top level are added as properties
 of the global object. Variables declared with `let` or `const` live in the script’s internal scope and are not visible outside the script.
 
----
 ### ✅ Example (works)
 ```javascript
 var result = inputValue * 2;
@@ -157,9 +149,8 @@ The core logic of this Repository resides in the `ScriptTaskExecutor.Engine` cla
 
 - Extracting and validating output variables
 
----
-
 **Supported `DataTypesEnum`**
+
 The class library supports strongly-typed variables through the `DataTypesEnum`, which includes:
 
 - String
@@ -174,8 +165,6 @@ Use the helper methods DataTypeHelper.GetSystemType() and ScriptResultConverter.
 var systemType = DataTypeHelper.GetSystemType(DataTypesEnum.Int32);
 var convertedValue = ScriptResultConverter.ToNativeObject(jsValue, DataTypesEnum.Int32);
 ```
-
----
 
 **Script Execution Method**
 The core method ExecuteScript accepts a ScriptExecutionContext and returns a dictionary of output variables:
@@ -196,8 +185,6 @@ public class ScriptExecutionContext
     public int TimeoutMs { get; set; } = 30;    // Maximum execution time in milliseconds (default: 30ms)
 }
 ```
-
----
 
 ** JS Library Injection**
 Place JavaScript libraries in your configured libraries path and reference them by filename:
@@ -286,6 +273,7 @@ public class MoqData : IEnumerable<object[]>
 ```
 
 **Key Test Examples**
+
 - **Simple Arithmetic**: Validates basic mathematical operations
 
 - **String Concatenation**: Tests string manipulation and formatting
@@ -303,6 +291,7 @@ public class MoqData : IEnumerable<object[]>
 - **JSON Operations**: Tests JSON serialization/deserialization scenarios
 
 **Test Execution**
+
 The main test class `ScriptTaskExecutorTest` includes:
 
 ```csharp
@@ -327,6 +316,7 @@ public async Task ExecuteScript_ShouldThrow_WhenOutputTypeDoesNotMatchExpected()
 ```
 
 **Test Infrastructure**
+
 - **Solution Path Resolution**: Automatically locates library files relative to solution root
 
 - **Deep Equality Comparison**: Custom comparers for complex object validation
