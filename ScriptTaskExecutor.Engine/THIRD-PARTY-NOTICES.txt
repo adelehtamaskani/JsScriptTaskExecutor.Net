@@ -1,0 +1,11 @@
+This package depends on third-party components:
+
+1) Microsoft ClearScript
+   License: Apache License 2.0
+   See: licenses/ClearScript-Apache-2.0.txt
+
+2) Google V8 JavaScript Engine
+   License: BSD 3-Clause (and other notices as applicable)
+   See: licenses/V8-BSD-3-Clause.txt
+
+All third-party license texts are provided for attribution and notice purposes.
