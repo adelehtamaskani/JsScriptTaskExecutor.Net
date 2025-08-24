@@ -24,8 +24,6 @@ settings.LibrariesPath = Path.IsPathRooted(settings.LibrariesPath)
             ? settings.LibrariesPath
             : Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
 
-//settings.LibrariesPath = Path.Combine(builder.Environment.ContentRootPath, settings.LibrariesPath);
-
 builder.Services.AddScriptTaskExecutor(settings.LibrariesPath);
 
 builder.Services.AddSingleton(settings);
