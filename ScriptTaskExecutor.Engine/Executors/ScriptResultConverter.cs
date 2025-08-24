@@ -12,7 +12,7 @@ namespace ScriptTaskExecutor.Engine.Executors
     /// into native .NET types such as <see cref="List{T}"/>, <see cref="Dictionary{TKey,TValue}"/>,
     /// and primitive types for safe usage after the script engine is disposed.
     /// </summary>
-    internal static class ScriptResultConverter
+    public static class ScriptResultConverter
     {
         /// <summary>
         /// Recursively converts a JavaScript object returned by ClearScript into a .NET-native structure.
