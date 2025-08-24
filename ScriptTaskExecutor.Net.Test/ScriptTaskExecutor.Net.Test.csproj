@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ScriptTaskExecutor.Net\ScriptTaskExecutor.Net.csproj" />
+    <ProjectReference Include="..\ScriptTaskExecutor.Engine\ScriptTaskExecutor.Engine.csproj" />
   </ItemGroup>
 
   <ItemGroup>

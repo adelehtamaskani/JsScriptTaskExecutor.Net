@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Text.Json;
 
-namespace ScriptTaskExecutor.Net.Helpers.MockData
+namespace ScriptTaskExecutor.Net.Test.MockData
 {
     public class MoqData : IEnumerable<object[]>
     {
@@ -96,8 +96,9 @@ namespace ScriptTaskExecutor.Net.Helpers.MockData
                 new ScriptTaskExecutorDto
                 {
                     Script = @"
-                        let jsArray = Array.from(fruits); // if data is a .NET array, convert it to js array to use some properties like length or some JavaScript functions like forEach and reduce
-                        count = jsArray.length
+                        //let jsArray = Array.from(fruits); // if data is a .NET array, convert it to js array to use some properties like length or some JavaScript functions like forEach and reduce
+                        //count = jsArray.length
+                        count = fruits.length       // the conversion is not required now, this convertion handled by engine
                     ", InputVariables = new Dictionary<string, (DataTypesEnum, object?)>
                     {
                         { "fruits", (DataTypesEnum.List, new List<string> { "apple", "banana", "orange", "grape" } ) },

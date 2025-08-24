@@ -3,7 +3,7 @@ using Moq;
 using ScriptTaskExecutor.Engine.DataTypes;
 using ScriptTaskExecutor.Engine.Executors;
 using ScriptTaskExecutor.Engine.Models;
-using ScriptTaskExecutor.Net.Helpers.MockData;
+using ScriptTaskExecutor.Net.Test.MockData;
 
 namespace ScriptTaskExecutor.Net.Test
 {
