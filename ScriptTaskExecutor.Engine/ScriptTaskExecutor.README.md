@@ -4,7 +4,7 @@ A .NET library powered by the **Microsoft ClearScript V8** engine to safely exec
 
 ## Features
 
-- Execute JavaScript using the **V8 engine** (via ClearScript)
+- Execute JavaScript using Microsoft ClearScript V8 engine
 - Strongly-typed input/output variable handling (primitives, objects, lists)
 - Inject reusable JavaScript libraries at runtime
 - Timeout control to prevent long-running or stuck scripts

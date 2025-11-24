@@ -34,6 +34,14 @@ using ScriptTaskExecutor.Engine;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// REQUIRED: Add logging services before adding the script executor in Console Apps
+services.AddLogging(loggingBuilder => 
+{
+    loggingBuilder.AddConsole();
+    loggingBuilder.SetMinimumLevel(LogLevel.Information);
+});
+
+// Then add the executor
 // Configure ScriptTaskExecutor with path to JS libraries
 builder.Services.AddScriptTaskExecutor(librariesPath: "path/to/your/js/libraries");
 
