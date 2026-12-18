@@ -7,11 +7,21 @@
 
 - Execute JavaScript using Microsoft ClearScript V8 engine
 - Strongly-typed input/output variable handling (primitive, object, list types)
-- Inject reusable JavaScript libraries at runtime
-- Timeout control to safely prevent long-running or stuck scripts
+- Inject reusable JavaScript libraries at runtime (with path traversal & file size guards)
+- Interrupt-based timeout & `CancellationToken` control to safely terminate stuck scripts
+- Configurable V8 heap and stack limits (`MaxHeapSizeMb`, `MaxStackUsageBytes`) to protect the host process from OOM
 - Type-safe conversions between JS and .NET types
 - Fully unit-tested core engine (xUnit)
 - MVC sample app for script task CRUD and live execution
+
+## 🔒 Security & Sandboxing
+
+When running user-defined or workflow scripts inside a .NET host process, `JsScriptTaskExecutor` enforces multiple isolation boundaries:
+
+- **Real Timeout & Cancellation (`V8ScriptEngine.Interrupt`):** Exceeding `TimeoutMs` or triggering a `CancellationToken` immediately interrupts the V8 isolate so infinite loops (`while (true) {}`) cannot leak background threads.
+- **Memory & Stack Limits:** `ScriptTaskSettings` configures `MaxHeapSizeMb` (default `64 MB`), `MaxYoungSpaceSizeMb` (default `16 MB`), and `MaxStackUsageBytes` (default `512 KB`) on `V8RuntimeConstraints` to prevent out-of-memory (OOM) or stack-overflow crashes in the host process.
+- **Library Path Traversal Guard:** Every library filename is normalized with `Path.GetFullPath` and verified to stay strictly inside `ScriptTaskSettings.LibrariesPath`, blocking `../` escapes and rooted paths.
+- **Fresh Isolate Per Execution:** Each call runs in a dedicated, disposed `V8ScriptEngine` with no default access to .NET types, filesystem, or network.
 
 ## 📦 NuGet Package Installation
 

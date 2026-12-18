@@ -64,11 +64,11 @@ namespace ScriptTaskExecutor.Net.Test
         }
 
         /// <summary>
-        /// Verifies that the executor throws an <see cref="OperationCanceledException"/> when script execution
-        /// exceeds the specified timeout. Uses an infinite loop script to simulate long execution.
+        /// Verifies that the executor throws an <see cref="OperationCanceledException"/> and interrupts V8
+        /// when script execution exceeds the specified timeout. Uses an infinite loop script to simulate long execution.
         /// </summary>
         [Fact]
-        public void ExecuteScript_ShouldThrowTimout_WhenScriptTakesTooLong()
+        public async Task ExecuteScript_ShouldThrowTimeout_WhenScriptTakesTooLong()
         {
             // arrange
             var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
@@ -83,14 +83,88 @@ namespace ScriptTaskExecutor.Net.Test
             var context = new ScriptExecutionContext
             {
                 Script = "while (true) {}",  // Infinite loop to simulate timeout
-                Inputs = new (),
-                Outputs = new (),
+                Inputs = new(),
+                Outputs = new(),
                 TimeoutMs = 100,  // set short timeout
             };
 
             // act and assert
-            Assert.ThrowsAsync<OperationCanceledException>(() =>  executor.ExecuteScript(context));
-            
+            await Assert.ThrowsAsync<OperationCanceledException>(() => executor.ExecuteScript(context));
+        }
+
+        /// <summary>
+        /// Verifies that an external <see cref="CancellationToken"/> interrupts script execution cleanly.
+        /// </summary>
+        [Fact]
+        public async Task ExecuteScript_ShouldThrowOperationCanceled_WhenCancellationTokenTriggered()
+        {
+            // arrange
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+            using var cts = new CancellationTokenSource(50);
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "while (true) {}",
+                Inputs = new(),
+                Outputs = new(),
+                TimeoutMs = 5000
+            };
+
+            // act and assert
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executor.ExecuteScript(context, cts.Token));
+        }
+
+        /// <summary>
+        /// Verifies that path traversal attempts in library filenames are rejected with <see cref="UnauthorizedAccessException"/>.
+        /// </summary>
+        [Theory]
+        [InlineData("../secret.js")]
+        [InlineData(@"..\..\appsettings.json")]
+        [InlineData(@"C:\Windows\System32\evil.js")]
+        public async Task ExecuteScript_ShouldThrowUnauthorizedAccess_WhenLibraryPathEscapesRoot(string maliciousLibrary)
+        {
+            // arrange
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var pathToLibraries = FindSolutionRelativePath(@"ScriptTaskExecutor.Net\Libraries");
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings { LibrariesPath = pathToLibraries });
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "var x = 1;",
+                Inputs = new(),
+                Outputs = new(),
+                Libraries = new List<string> { maliciousLibrary },
+                TimeoutMs = 500
+            };
+
+            // act and assert
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => executor.ExecuteScript(context));
+        }
+
+        /// <summary>
+        /// Verifies that unbounded recursion is stopped by <see cref="ScriptTaskSettings.MaxStackUsageBytes"/> without crashing the host process.
+        /// </summary>
+        [Fact]
+        public async Task ExecuteScript_ShouldThrowScriptEngineException_WhenStackLimitExceeded()
+        {
+            // arrange
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings
+            {
+                MaxStackUsageBytes = 128 * 1024
+            });
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "function recurse() { return recurse(); } recurse();",
+                Inputs = new(),
+                Outputs = new(),
+                TimeoutMs = 1000
+            };
+
+            // act and assert
+            await Assert.ThrowsAnyAsync<Exception>(() => executor.ExecuteScript(context));
         }
 
         /// <summary>
