@@ -10,7 +10,7 @@ namespace ScriptTaskExecutor.Net.Controllers
     {
         private readonly string _libraryFolderPath = settings.LibrariesPath;
         private readonly List<string> AllowedExtensions = settings.AllowedExtensions;
-        private readonly long MaxFileSize = settings.MaxFileSize;
+        private readonly long MaxFileSizeBytes = settings.MaxFileSizeBytes;
 
         // GET: ScriptTaskController
         public async Task<ActionResult> Index()
@@ -82,9 +82,10 @@ namespace ScriptTaskExecutor.Net.Controllers
                     continue;
                 }
 
-                if (file.Length > (MaxFileSize * 1024 * 1024))
+                if (file.Length > MaxFileSizeBytes)
                 {
-                    ModelState.AddModelError("Libraries", $"File {file.FileName} exceeds {MaxFileSize}MB limit.");
+                    var maxMb = MaxFileSizeBytes / (1024d * 1024d);
+                    ModelState.AddModelError("Libraries", $"File {file.FileName} exceeds {maxMb:0.##}MB limit.");
                     continue;
                 }
             }
