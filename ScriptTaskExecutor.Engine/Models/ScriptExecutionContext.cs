@@ -3,8 +3,14 @@ using ScriptTaskExecutor.Engine.DataTypes;
 
 namespace ScriptTaskExecutor.Engine.Models
 {
+    /// <summary>
+    /// Encapsulates all inputs, expected outputs, external libraries, and runtime constraints for a single script execution.
+    /// </summary>
     public class ScriptExecutionContext
     {
+        /// <summary>
+        /// JavaScript source code to execute.
+        /// </summary>
         public string Script { get; set; } = string.Empty;
 
         /// <summary>

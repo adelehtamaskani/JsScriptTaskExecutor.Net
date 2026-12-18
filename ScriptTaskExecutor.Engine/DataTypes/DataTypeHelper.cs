@@ -1,4 +1,5 @@
 ﻿
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
 namespace ScriptTaskExecutor.Engine.DataTypes
@@ -14,61 +15,61 @@ namespace ScriptTaskExecutor.Engine.DataTypes
     /// </remarks>
     public static class DataTypeHelper
     {
-        private static readonly Dictionary<DataTypesEnum, Type> _typeMappings = new()
+        private static readonly ConcurrentDictionary<DataTypesEnum, Type> _typeMappings = new()
         {
-            { DataTypesEnum.Byte, typeof(byte) },
-            { DataTypesEnum.Int16, typeof(short) },
-            { DataTypesEnum.Int32, typeof(int) },
-            { DataTypesEnum.Int64, typeof(long) },
-            { DataTypesEnum.Float, typeof(float) },
-            { DataTypesEnum.Double, typeof(double) },
-            { DataTypesEnum.Decimal, typeof(decimal) },
-            { DataTypesEnum.Datetime, typeof(DateTime) },
-            { DataTypesEnum.Datetimeoffset, typeof(DateTimeOffset) },
-            { DataTypesEnum.Guid, typeof(Guid) },
-            { DataTypesEnum.String, typeof(string) },
-            { DataTypesEnum.Boolean, typeof(bool) },
-            { DataTypesEnum.List, typeof(List<>) },
-            { DataTypesEnum.Dictionary, typeof(Dictionary<,>) },
-            { DataTypesEnum.Object, typeof(object) }
+            [DataTypesEnum.Byte] = typeof(byte),
+            [DataTypesEnum.Int16] = typeof(short),
+            [DataTypesEnum.Int32] = typeof(int),
+            [DataTypesEnum.Int64] = typeof(long),
+            [DataTypesEnum.Float] = typeof(float),
+            [DataTypesEnum.Double] = typeof(double),
+            [DataTypesEnum.Decimal] = typeof(decimal),
+            [DataTypesEnum.Datetime] = typeof(DateTime),
+            [DataTypesEnum.Datetimeoffset] = typeof(DateTimeOffset),
+            [DataTypesEnum.Guid] = typeof(Guid),
+            [DataTypesEnum.String] = typeof(string),
+            [DataTypesEnum.Boolean] = typeof(bool),
+            [DataTypesEnum.List] = typeof(List<>),
+            [DataTypesEnum.Dictionary] = typeof(Dictionary<,>),
+            [DataTypesEnum.Object] = typeof(object)
         };
 
-        private static readonly Dictionary<DataTypesEnum, Func<object, string>> _serializers = new()
+        private static readonly ConcurrentDictionary<DataTypesEnum, Func<object, string?>> _serializers = new()
         {
-            { DataTypesEnum.List, value => JsonSerializer.Serialize(value) },
-            { DataTypesEnum.Dictionary, value => JsonSerializer.Serialize(value) },
-            { DataTypesEnum.Object, value => JsonSerializer.Serialize(value) },
-            { DataTypesEnum.Datetime, value => JsonSerializer.Serialize((DateTime)value) },
-            { DataTypesEnum.Datetimeoffset, value => JsonSerializer.Serialize((DateTimeOffset)value) },
-            { DataTypesEnum.Float, value => ((float)value).ToString(CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Double, value => ((double)value).ToString(CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Decimal, value => ((decimal)value).ToString(CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Guid, value => value.ToString() },
-            { DataTypesEnum.String, value => value.ToString() },
-            { DataTypesEnum.Boolean, value => value.ToString() },
-            { DataTypesEnum.Byte, value => value.ToString() },
-            { DataTypesEnum.Int16, value => value.ToString() },
-            { DataTypesEnum.Int32, value => value.ToString() },
-            { DataTypesEnum.Int64, value => value.ToString() }
+            [DataTypesEnum.List] = value => JsonSerializer.Serialize(value),
+            [DataTypesEnum.Dictionary] = value => JsonSerializer.Serialize(value),
+            [DataTypesEnum.Object] = value => JsonSerializer.Serialize(value),
+            [DataTypesEnum.Datetime] = value => JsonSerializer.Serialize((DateTime)value),
+            [DataTypesEnum.Datetimeoffset] = value => JsonSerializer.Serialize((DateTimeOffset)value),
+            [DataTypesEnum.Float] = value => ((float)value).ToString(CultureInfo.InvariantCulture),
+            [DataTypesEnum.Double] = value => ((double)value).ToString(CultureInfo.InvariantCulture),
+            [DataTypesEnum.Decimal] = value => ((decimal)value).ToString(CultureInfo.InvariantCulture),
+            [DataTypesEnum.Guid] = value => value.ToString(),
+            [DataTypesEnum.String] = value => value.ToString(),
+            [DataTypesEnum.Boolean] = value => value.ToString(),
+            [DataTypesEnum.Byte] = value => value.ToString(),
+            [DataTypesEnum.Int16] = value => value.ToString(),
+            [DataTypesEnum.Int32] = value => value.ToString(),
+            [DataTypesEnum.Int64] = value => value.ToString()
         };
 
-        private static readonly Dictionary<DataTypesEnum, Func<string, object>> _deserializers = new()
+        private static readonly ConcurrentDictionary<DataTypesEnum, Func<string, object?>> _deserializers = new()
         {
-            { DataTypesEnum.Byte, value => byte.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Int16, value => short.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Int32, value => int.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Int64, value => long.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Float, value => float.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Double, value => double.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Decimal, value => decimal.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Datetime, value => DateTime.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Datetimeoffset, value => DateTimeOffset.Parse(value, CultureInfo.InvariantCulture) },
-            { DataTypesEnum.Guid, value => Guid.Parse(value) },
-            { DataTypesEnum.String, value => value },
-            { DataTypesEnum.Boolean, value => bool.Parse(value) },
-            { DataTypesEnum.List, value => JsonSerializer.Deserialize<List<object>>(value) },
-            { DataTypesEnum.Dictionary, value => JsonSerializer.Deserialize<Dictionary<string, object>>(value) },
-            { DataTypesEnum.Object, value => JsonSerializer.Deserialize<object>(value) }
+            [DataTypesEnum.Byte] = value => byte.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Int16] = value => short.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Int32] = value => int.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Int64] = value => long.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Float] = value => float.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Double] = value => double.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Decimal] = value => decimal.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Datetime] = value => DateTime.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Datetimeoffset] = value => DateTimeOffset.Parse(value, CultureInfo.InvariantCulture),
+            [DataTypesEnum.Guid] = value => Guid.Parse(value),
+            [DataTypesEnum.String] = value => value,
+            [DataTypesEnum.Boolean] = value => bool.Parse(value),
+            [DataTypesEnum.List] = value => JsonSerializer.Deserialize<List<object>>(value),
+            [DataTypesEnum.Dictionary] = value => JsonSerializer.Deserialize<Dictionary<string, object>>(value),
+            [DataTypesEnum.Object] = value => JsonSerializer.Deserialize<object>(value)
         };
 
         /// <summary>
@@ -111,58 +112,42 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             throw new ArgumentOutOfRangeException(nameof(dataType), $"Unsupported data type: {dataType}");
         }
 
-        // <summary>
-        /// Serializes a value to string based on its registered type
+        /// <summary>
+        /// Serializes a value to string based on its registered type.
         /// </summary>
-        /// <param name="type">The data type enum</param>
-        /// <param name="value">Value to serialize (null returns null)</param>
-        /// <returns>Serialized string representation</returns>
-        /// <exception cref="NotSupportedException">Thrown if type not registered</exception>
+        /// <param name="type">The data type enum.</param>
+        /// <param name="value">Value to serialize (null returns null).</param>
+        /// <returns>Serialized string representation.</returns>
+        /// <exception cref="NotSupportedException">Thrown if type not registered.</exception>
         public static string? SerializeValue(DataTypesEnum type, object? value)
         {
             if (value == null)
                 return null;
 
-            try
+            if (_serializers.TryGetValue(type, out var serializer))
             {
-                if (_serializers.TryGetValue(type, out var serializer))
-                {
-                    return serializer(value);
-                }
-                throw new NotSupportedException($"Serialization not supported for type: {type}");
+                return serializer(value);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error serializing value of type '{type}': {ex.Message}");
-                throw;
-            }
+            throw new NotSupportedException($"Serialization not supported for type: {type}");
         }
 
         /// <summary>
-        /// Converts a string to an object of the specified type
+        /// Converts a string to an object of the specified type.
         /// </summary>
-        /// <param name="value">String to deserialize (null returns null)</param>
-        /// <param name="dataType">Target data type</param>
-        /// <returns>Deserialized object</returns>
-        /// <exception cref="NotSupportedException">Thrown if type not registered</exception>
+        /// <param name="value">String to deserialize (null returns null).</param>
+        /// <param name="dataType">Target data type.</param>
+        /// <returns>Deserialized object.</returns>
+        /// <exception cref="NotSupportedException">Thrown if type not registered.</exception>
         public static object? ConvertToType(string? value, DataTypesEnum dataType)
         {
             if (value == null)
                 return null;
 
-            try
+            if (_deserializers.TryGetValue(dataType, out var deserializer))
             {
-                if (_deserializers.TryGetValue(dataType, out var deserializer))
-                {
-                    return deserializer(value);
-                }
-                throw new NotSupportedException($"Unsupported data type: {dataType}");
+                return deserializer(value);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error converting value '{value}' to type '{dataType}': {ex.Message}");
-                throw;
-            }
+            throw new NotSupportedException($"Unsupported data type: {dataType}");
         }
 
         /// <summary>
@@ -193,23 +178,23 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             }
 
             // Handle nullable types
-            Type underlyingExpectedType = Nullable.GetUnderlyingType(expectedType);
+            Type? underlyingExpectedType = Nullable.GetUnderlyingType(expectedType);
             if (underlyingExpectedType != null)
             {
                 return IsCompatibleType(underlyingExpectedType, value);
             }
 
-            // Handle common collection interfaces:IEnumerable<T>, List<T>, ICollection<T>, IList<T>
-            //and recursively validate elements
+            // Handle common collection interfaces: IEnumerable<T>, List<T>, ICollection<T>, IList<T>
+            // and recursively validate elements
             if (expectedType.IsGenericType)
             {
-                Type enumerableInterface = expectedType
+                Type? enumerableInterface = expectedType
                         .GetInterfaces()
                         .FirstOrDefault(i => i.IsGenericType &&
-                                             i.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
-                                             i.GetGenericTypeDefinition() == typeof(List<>) ||
-                                             i.GetGenericTypeDefinition() == typeof(ICollection<>) ||
-                                             i.GetGenericTypeDefinition() == typeof(IList<>)
+                                             (i.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                                              i.GetGenericTypeDefinition() == typeof(List<>) ||
+                                              i.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                                              i.GetGenericTypeDefinition() == typeof(IList<>))
                                         );
 
                 if (enumerableInterface != null)

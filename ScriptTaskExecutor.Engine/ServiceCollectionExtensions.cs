@@ -11,6 +11,9 @@ using System.Threading.Tasks;
 
 namespace ScriptTaskExecutor.Engine
 {
+    /// <summary>
+    /// Dependency injection extensions for registering <see cref="IScriptTaskExecutor"/> services.
+    /// </summary>
     public static class ServiceCollectionExtensions
     {
         /// <summary>
