@@ -33,7 +33,16 @@
         List,
         /// <summary>Key-value map mapped to a JavaScript object (<see cref="Dictionary{TKey, TValue}"/>).</summary>
         Dictionary,
-        /// <summary>Arbitrary structured object serialized between JSON and .NET (<see cref="object"/>).</summary>
+        /// <summary>
+        /// Arbitrary structured object: serializes non-null inputs via <c>JSON.parse</c> and converts JavaScript objects
+        /// to <see cref="System.Dynamic.ExpandoObject"/> on output.
+        /// </summary>
         Object,
+        /// <summary>
+        /// Schema-less dynamic value: passes primitives directly and complex values via <c>JSON.parse</c> on input,
+        /// and auto-converts JavaScript outputs without strict type checks (<see cref="List{Object}"/> for arrays,
+        /// <see cref="Dictionary{String, Object}"/> for objects, or native primitives).
+        /// </summary>
+        Dynamic,
     }
 }

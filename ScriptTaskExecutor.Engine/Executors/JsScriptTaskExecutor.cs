@@ -66,6 +66,10 @@ namespace ScriptTaskExecutor.Engine.Executors
             engine.MaxRuntimeStackUsage = (UIntPtr)_settings.MaxStackUsageBytes;
 
             InjectInputVariables(context.Inputs, engine);
+            if (context.DynamicInputs != null && context.DynamicInputs.Count > 0)
+            {
+                InjectDynamicInputVariables(context.DynamicInputs, engine);
+            }
 
             try
             {
@@ -118,36 +122,18 @@ namespace ScriptTaskExecutor.Engine.Executors
                         timeoutCts.Token);
                 }
 
-                // Extract and type-validate declared output variables from the V8 global scope.
+                // Extract and validate declared output variables from the V8 global scope.
                 foreach (var (name, type) in context.Outputs)
                 {
-                    try
+                    results[name] = ReadOutputVariable(engine, name, type);
+                }
+
+                // Extract schema-less dynamic output variables without strict type enforcement.
+                if (context.DynamicOutputs != null)
+                {
+                    foreach (var name in context.DynamicOutputs)
                     {
-                        var value = engine.Script.GetProperty(name);
-                        if (value == null)
-                        {
-                            results[name] = null;
-                            continue;
-                        }
-
-                        if (value is Undefined)
-                            throw new Exception($"OutputVariable '{name}' is undefined.");
-
-                        var expectedType = DataTypeHelper.GetSystemType(type)
-                            ?? throw new Exception($"Unknown type '{type}' for '{name}'");
-
-                        if (DataTypeHelper.IsCompatibleType(expectedType, value))
-                        {
-                            results[name] = ScriptResultConverter.ToNativeObject(value, type);
-                        }
-                        else
-                        {
-                            throw new Exception($"Type mismatch for '{name}'. Expected: {expectedType.Name}, Got: {value.GetType().Name}");
-                        }
-                    }
-                    catch (ScriptEngineException)
-                    {
-                        throw new Exception($"OutputVariable '{name}' not found in the script.");
+                        results[name] = ReadOutputVariable(engine, name, DataTypesEnum.Dynamic);
                     }
                 }
 
@@ -221,6 +207,42 @@ namespace ScriptTaskExecutor.Engine.Executors
         }
 
         /// <summary>
+        /// Reads and converts a single output variable from the V8 global scope, enforcing type compatibility
+        /// unless <paramref name="expectedDataType"/> is <see cref="DataTypesEnum.Dynamic"/>.
+        /// </summary>
+        private static object? ReadOutputVariable(V8ScriptEngine engine, string name, DataTypesEnum expectedDataType)
+        {
+            try
+            {
+                var value = engine.Script.GetProperty(name);
+                if (value == null)
+                    return null;
+
+                if (value is Undefined)
+                    throw new Exception($"OutputVariable '{name}' is undefined.");
+
+                if (expectedDataType == DataTypesEnum.Dynamic)
+                {
+                    return ScriptResultConverter.ToNativeObject(value, null);
+                }
+
+                var expectedType = DataTypeHelper.GetSystemType(expectedDataType)
+                    ?? throw new Exception($"Unknown type '{expectedDataType}' for '{name}'");
+
+                if (DataTypeHelper.IsCompatibleType(expectedType, value))
+                {
+                    return ScriptResultConverter.ToNativeObject(value, expectedDataType);
+                }
+
+                throw new Exception($"Type mismatch for '{name}'. Expected: {expectedType.Name}, Got: {value.GetType().Name}");
+            }
+            catch (ScriptEngineException)
+            {
+                throw new Exception($"OutputVariable '{name}' not found in the script.");
+            }
+        }
+
+        /// <summary>
         /// Injects typed .NET input values into the V8 global scope, converting complex objects and lists
         /// into native JavaScript objects and arrays.
         /// </summary>
@@ -233,10 +255,7 @@ namespace ScriptTaskExecutor.Engine.Executors
                 switch (type)
                 {
                     case DataTypesEnum.Object when value != null:
-                        // Pass serialized JSON directly as an argument to JSON.parse to avoid string-escaping bugs.
-                        var json = JsonSerializer.Serialize(value);
-                        var jsonParse = engine.Evaluate("JSON.parse") as ScriptObject;
-                        engine.Script[name] = jsonParse?.Invoke(false, json);
+                        InjectViaJsonParse(engine, name, value);
                         break;
 
                     case DataTypesEnum.List when value is IEnumerable list:
@@ -244,11 +263,54 @@ namespace ScriptTaskExecutor.Engine.Executors
                         engine.Script[name] = arrayFrom?.Invoke(false, list.Cast<object>().ToList());
                         break;
 
+                    case DataTypesEnum.Dynamic:
+                        InjectDynamicValue(engine, name, value);
+                        break;
+
                     default:
                         engine.Script[name] = value;
                         break;
                 }
             }
+        }
+
+        /// <summary>
+        /// Injects schema-less .NET input values into the V8 global scope.
+        /// </summary>
+        private static void InjectDynamicInputVariables(
+            Dictionary<string, object?> dynamicInputs,
+            V8ScriptEngine engine)
+        {
+            foreach (var (name, value) in dynamicInputs)
+            {
+                InjectDynamicValue(engine, name, value);
+            }
+        }
+
+        /// <summary>
+        /// Injects an untyped .NET value into V8, passing primitives directly and serializing complex
+        /// structures via <c>JSON.parse</c>.
+        /// </summary>
+        private static void InjectDynamicValue(V8ScriptEngine engine, string name, object? value)
+        {
+            if (value == null || value is string or bool or byte or sbyte or short or ushort
+                or int or uint or long or ulong or float or double or decimal)
+            {
+                engine.Script[name] = value;
+                return;
+            }
+
+            InjectViaJsonParse(engine, name, value);
+        }
+
+        /// <summary>
+        /// Serializes a .NET value to JSON and passes it directly to <c>JSON.parse</c> to avoid string-escaping bugs.
+        /// </summary>
+        private static void InjectViaJsonParse(V8ScriptEngine engine, string name, object value)
+        {
+            var json = JsonSerializer.Serialize(value);
+            var jsonParse = engine.Evaluate("JSON.parse") as ScriptObject;
+            engine.Script[name] = jsonParse?.Invoke(false, json);
         }
     }
 }

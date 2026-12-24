@@ -31,7 +31,8 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             [DataTypesEnum.Boolean] = typeof(bool),
             [DataTypesEnum.List] = typeof(List<>),
             [DataTypesEnum.Dictionary] = typeof(Dictionary<,>),
-            [DataTypesEnum.Object] = typeof(object)
+            [DataTypesEnum.Object] = typeof(object),
+            [DataTypesEnum.Dynamic] = typeof(object)
         };
 
         private static readonly ConcurrentDictionary<DataTypesEnum, Func<object, string?>> _serializers = new()
@@ -39,6 +40,7 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             [DataTypesEnum.List] = value => JsonSerializer.Serialize(value),
             [DataTypesEnum.Dictionary] = value => JsonSerializer.Serialize(value),
             [DataTypesEnum.Object] = value => JsonSerializer.Serialize(value),
+            [DataTypesEnum.Dynamic] = value => JsonSerializer.Serialize(value),
             [DataTypesEnum.Datetime] = value => JsonSerializer.Serialize((DateTime)value),
             [DataTypesEnum.Datetimeoffset] = value => JsonSerializer.Serialize((DateTimeOffset)value),
             [DataTypesEnum.Float] = value => ((float)value).ToString(CultureInfo.InvariantCulture),
@@ -69,7 +71,8 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             [DataTypesEnum.Boolean] = value => bool.Parse(value),
             [DataTypesEnum.List] = value => JsonSerializer.Deserialize<List<object>>(value),
             [DataTypesEnum.Dictionary] = value => JsonSerializer.Deserialize<Dictionary<string, object>>(value),
-            [DataTypesEnum.Object] = value => JsonSerializer.Deserialize<object>(value)
+            [DataTypesEnum.Object] = value => JsonSerializer.Deserialize<object>(value),
+            [DataTypesEnum.Dynamic] = value => JsonSerializer.Deserialize<object>(value)
         };
 
         /// <summary>

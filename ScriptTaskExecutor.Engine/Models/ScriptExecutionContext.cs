@@ -25,6 +25,16 @@ namespace ScriptTaskExecutor.Engine.Models
         public Dictionary<string, DataTypesEnum> Outputs { get; set; } = new();
 
         /// <summary>
+        /// Optional schema-less input variables (name and value) injected without explicit type declarations.
+        /// </summary>
+        public Dictionary<string, object?>? DynamicInputs { get; set; }
+
+        /// <summary>
+        /// Optional schema-less output variable names to extract without strict type validation.
+        /// </summary>
+        public List<string>? DynamicOutputs { get; set; }
+
+        /// <summary>
         /// Optional list of library filenames to inject before script execution. (only js files supported)
         /// </summary>
         public List<string>? Libraries { get; set; }
