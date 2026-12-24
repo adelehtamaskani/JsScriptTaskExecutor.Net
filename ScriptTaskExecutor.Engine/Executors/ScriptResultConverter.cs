@@ -4,6 +4,7 @@ using ScriptTaskExecutor.Engine.DataTypes;
 using System.Collections;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.Globalization;
 
 namespace ScriptTaskExecutor.Engine.Executors
 {
@@ -76,6 +77,23 @@ namespace ScriptTaskExecutor.Engine.Executors
                 }
 
                 
+            }
+
+            if (dataType.HasValue)
+            {
+                var targetType = DataTypeHelper.GetSystemType(dataType.Value);
+                if (targetType != null && targetType != value.GetType() &&
+                    targetType != typeof(object) && !targetType.IsGenericType)
+                {
+                    try
+                    {
+                        return Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture);
+                    }
+                    catch
+                    {
+                        // Fall back to the original value if conversion is not applicable.
+                    }
+                }
             }
 
             return value;

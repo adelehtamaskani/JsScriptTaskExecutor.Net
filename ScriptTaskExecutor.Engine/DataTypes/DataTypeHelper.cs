@@ -170,10 +170,10 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             if (expectedType.IsAssignableFrom(valueType))
                 return true;
 
-            // Handle numeric type compatibility
-            if (IsAllowedNumericConversion(valueType, expectedType))
+            // Handle numeric type compatibility (widening or safe range-checked narrowing)
+            if (IsAllowedNumericConversion(valueType, expectedType) ||
+                IsSafeNumericConversion(value, valueType, expectedType))
             {
-                // You might want to add specific rules here about which numeric conversions you allow
                 return true;
             }
 
@@ -287,6 +287,52 @@ namespace ScriptTaskExecutor.Engine.DataTypes
 
             // No other widening conversions allowed
             return false;
+        }
+
+        /// <summary>
+        /// Checks whether a numeric <paramref name="value"/> can be safely converted to <paramref name="targetType"/>
+        /// without fractional data loss or numeric overflow.
+        /// </summary>
+        private static bool IsSafeNumericConversion(object value, Type valueType, Type targetType)
+        {
+            targetType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+            if (!IsNumericType(valueType) || !IsNumericType(targetType))
+                return false;
+
+            // Reject fractional values when converting to integral target types.
+            if (IsIntegralType(targetType))
+            {
+                switch (value)
+                {
+                    case double d when !double.IsFinite(d) || Math.Truncate(d) != d:
+                    case float f when !float.IsFinite(f) || MathF.Truncate(f) != f:
+                    case decimal m when decimal.Truncate(m) != m:
+                        return false;
+                }
+            }
+
+            if (targetType == typeof(float) && value is double dbl)
+            {
+                return !double.IsFinite(dbl) || (dbl >= float.MinValue && dbl <= float.MaxValue);
+            }
+
+            try
+            {
+                Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture);
+                return true;
+            }
+            catch (Exception ex) when (ex is OverflowException or InvalidCastException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsIntegralType(Type type)
+        {
+            return type == typeof(byte) || type == typeof(sbyte) ||
+                   type == typeof(short) || type == typeof(ushort) ||
+                   type == typeof(int) || type == typeof(uint) ||
+                   type == typeof(long) || type == typeof(ulong);
         }
 
 

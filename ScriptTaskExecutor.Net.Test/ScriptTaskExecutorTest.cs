@@ -200,6 +200,57 @@ namespace ScriptTaskExecutor.Net.Test
             Assert.Contains("Type mismatch", ex.Message);
         }
 
+        [Fact]
+        public async Task ExecuteScript_ShouldConvertSafeNumericNarrowing_WhenValueFitsTargetType()
+        {
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "var x = Math.pow(base, exponent); var y = Math.sqrt(x);",
+                Inputs = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                {
+                    { "base", (DataTypesEnum.Int16, (short)2) },
+                    { "exponent", (DataTypesEnum.Int16, (short)2) },
+                },
+                Outputs = new Dictionary<string, DataTypesEnum>
+                {
+                    { "x", DataTypesEnum.Int16 },
+                    { "y", DataTypesEnum.Int16 },
+                },
+                TimeoutMs = 1000,
+            };
+
+            var results = await executor.ExecuteScript(context);
+
+            Assert.Equal((short)4, Assert.IsType<short>(results["x"]));
+            Assert.Equal((short)2, Assert.IsType<short>(results["y"]));
+        }
+
+        [Theory]
+        [InlineData("var x = 4.5;")]
+        [InlineData("var x = 40000;")]
+        public async Task ExecuteScript_ShouldThrow_WhenNumericNarrowingHasFractionOrOverflow(string script)
+        {
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+
+            var context = new ScriptExecutionContext
+            {
+                Script = script,
+                Inputs = new(),
+                Outputs = new Dictionary<string, DataTypesEnum>
+                {
+                    { "x", DataTypesEnum.Int16 },
+                },
+                TimeoutMs = 1000,
+            };
+
+            var ex = await Assert.ThrowsAsync<Exception>(() => executor.ExecuteScript(context));
+            Assert.Contains("Type mismatch", ex.Message);
+        }
+
         string FindSolutionRelativePath(string relativeToSolution)
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
