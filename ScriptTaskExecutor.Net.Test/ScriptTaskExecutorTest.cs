@@ -251,6 +251,123 @@ namespace ScriptTaskExecutor.Net.Test
             Assert.Contains("Type mismatch", ex.Message);
         }
 
+        [Fact]
+        public async Task ExecuteScript_ShouldSupportDynamicMode_WithDynamicInputsAndOutputs()
+        {
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+
+            var context = new ScriptExecutionContext
+            {
+                Script = @"
+                    var summary = {
+                        user: profile.name,
+                        total: items.reduce((a, b) => a + b, 0)
+                    };
+                    var doubled = items.map(x => x * 2);
+                    var count = items.length;
+                ",
+                DynamicInputs = new Dictionary<string, object?>
+                {
+                    { "profile", new { name = "Alice" } },
+                    { "items", new[] { 1, 2, 3 } },
+                },
+                DynamicOutputs = new List<string> { "summary", "doubled", "count" },
+                TimeoutMs = 1000,
+            };
+
+            var results = await executor.ExecuteScript(context);
+
+            var summary = Assert.IsType<Dictionary<string, object?>>(results["summary"]);
+            Assert.Equal("Alice", summary["user"]);
+            Assert.Equal(6, summary["total"]);
+
+            var doubled = Assert.IsType<List<object?>>(results["doubled"]);
+            Assert.Equal(new object?[] { 2, 4, 6 }, doubled);
+
+            Assert.Equal(3, results["count"]);
+        }
+
+        [Fact]
+        public async Task ExecuteScript_ShouldSupportDynamicEnum_InTypedInputsAndOutputs()
+        {
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "var outObj = { greeting: 'Hi ' + name }; var outNull = null;",
+                Inputs = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                {
+                    { "name", (DataTypesEnum.Dynamic, "Bob") },
+                },
+                Outputs = new Dictionary<string, DataTypesEnum>
+                {
+                    { "outObj", DataTypesEnum.Dynamic },
+                    { "outNull", DataTypesEnum.Dynamic },
+                },
+                TimeoutMs = 1000,
+            };
+
+            var results = await executor.ExecuteScript(context);
+
+            var outObj = Assert.IsType<Dictionary<string, object?>>(results["outObj"]);
+            Assert.Equal("Hi Bob", outObj["greeting"]);
+            Assert.Null(results["outNull"]);
+        }
+
+        [Fact]
+        public void ConvertToType_ShouldParseJsonOrFallbackToString_ForDynamicType()
+        {
+            var numericJson = DataTypeHelper.ConvertToType("42", DataTypesEnum.Dynamic);
+            var plainText = DataTypeHelper.ConvertToType("hello world", DataTypesEnum.Dynamic);
+
+            Assert.IsType<System.Text.Json.JsonElement>(numericJson);
+            Assert.Equal("hello world", plainText);
+        }
+
+        [Fact]
+        public async Task ExecuteScript_ShouldCacheLibraryAndReloadWhenModified()
+        {
+            var tempDir = Path.Combine(Path.GetTempPath(), $"ste_lib_cache_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(tempDir);
+            var libPath = Path.Combine(tempDir, "helper.js");
+
+            try
+            {
+                await File.WriteAllTextAsync(libPath, "function getValue() { return 10; }");
+
+                var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+                var settings = new ScriptTaskSettings { LibrariesPath = tempDir };
+                var executor = new JsScriptTaskExecutor(logger.Object, settings);
+
+                var context = new ScriptExecutionContext
+                {
+                    Script = "var result = getValue();",
+                    Outputs = new Dictionary<string, DataTypesEnum> { { "result", DataTypesEnum.Int32 } },
+                    Libraries = new List<string> { "helper.js" },
+                    TimeoutMs = 1000,
+                };
+
+                var firstRun = await executor.ExecuteScript(context);
+                var secondRun = await executor.ExecuteScript(context);
+                Assert.Equal(10, firstRun["result"]);
+                Assert.Equal(10, secondRun["result"]);
+
+                // Update library file and advance LastWriteTimeUtc to trigger cache invalidation.
+                await File.WriteAllTextAsync(libPath, "function getValue() { return 25; }");
+                File.SetLastWriteTimeUtc(libPath, DateTime.UtcNow.AddSeconds(2));
+
+                var thirdRun = await executor.ExecuteScript(context);
+                Assert.Equal(25, thirdRun["result"]);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
         string FindSolutionRelativePath(string relativeToSolution)
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);

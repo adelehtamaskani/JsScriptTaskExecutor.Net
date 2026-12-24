@@ -5,12 +5,12 @@
 
 ## ✨ Features
 
-- Execute JavaScript using Microsoft ClearScript V8 engine
-- Strongly-typed input/output variable handling (primitive, object, list types)
-- Inject reusable JavaScript libraries at runtime (with path traversal & file size guards)
+- Execute JavaScript using Microsoft ClearScript V8 engine (cross-platform: `win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`)
+- Strongly-typed input/output variable handling **plus schema-less `Dynamic` mode** (`DataTypesEnum.Dynamic`, `DynamicInputs`, `DynamicOutputs`)
+- Inject reusable JavaScript libraries at runtime with **in-memory timestamp-invalidated caching** and path traversal / file size guards
 - Interrupt-based timeout & `CancellationToken` control to safely terminate stuck scripts
 - Configurable V8 heap and stack limits (`MaxHeapSizeMb`, `MaxStackUsageBytes`) to protect the host process from OOM
-- Type-safe conversions between JS and .NET types
+- Safe range-checked numeric conversions between JS and .NET types
 - Fully unit-tested core engine (xUnit)
 - MVC sample app for script task CRUD and live execution
 
@@ -20,8 +20,9 @@ When running user-defined or workflow scripts inside a .NET host process, `JsScr
 
 - **Real Timeout & Cancellation (`V8ScriptEngine.Interrupt`):** Exceeding `TimeoutMs` or triggering a `CancellationToken` immediately interrupts the V8 isolate so infinite loops (`while (true) {}`) cannot leak background threads.
 - **Memory & Stack Limits:** `ScriptTaskSettings` configures `MaxHeapSizeMb` (default `64 MB`), `MaxYoungSpaceSizeMb` (default `16 MB`), and `MaxStackUsageBytes` (default `512 KB`) on `V8RuntimeConstraints` to prevent out-of-memory (OOM) or stack-overflow crashes in the host process.
-- **Library Path Traversal Guard:** Every library filename is normalized with `Path.GetFullPath` and verified to stay strictly inside `ScriptTaskSettings.LibrariesPath`, blocking `../` escapes and rooted paths.
+- **Library Path Traversal Guard & Caching:** Every library filename is normalized with `Path.GetFullPath` and verified to stay strictly inside `ScriptTaskSettings.LibrariesPath`, blocking `../` escapes and rooted paths. Validated library sources are cached in memory (`ConcurrentDictionary`) and automatically reloaded when `LastWriteTimeUtc` changes on disk.
 - **Fresh Isolate Per Execution:** Each call runs in a dedicated, disposed `V8ScriptEngine` with no default access to .NET types, filesystem, or network.
+- **Host Responsibility (Quotas & Rate Limiting):** `ScriptTaskExecutor.Engine` focuses on per-execution sandboxing (memory, stack, timeout, path/size/extension guards). Controlling how many scripts or library files a user can submit per request is the responsibility of the host application (e.g., MVC, Web API, or MCP server).
 
 ## 📦 NuGet Package Installation
 
@@ -98,6 +99,33 @@ public class ScriptService
     }
 }
 ```
+
+3. Schema-less (`Dynamic`) Usage Example
+
+When you do not want to pre-declare strict `DataTypesEnum` schemas, use `DynamicInputs` / `DynamicOutputs` or `DataTypesEnum.Dynamic`:
+
+```csharp
+var context = new ScriptExecutionContext
+{
+    Script = @"
+        var summary = { user: profile.name, total: items.reduce((a, b) => a + b, 0) };
+        var doubled = items.map(x => x * 2);
+    ",
+    DynamicInputs = new Dictionary<string, object?>
+    {
+        { "profile", new { name = "Alice" } },
+        { "items", new[] { 1, 2, 3 } }
+    },
+    DynamicOutputs = new List<string> { "summary", "doubled" },
+    TimeoutMs = 1000
+};
+
+var outputs = await _executor.ExecuteScript(context);
+// outputs["summary"] -> Dictionary<string, object?>
+// outputs["doubled"] -> List<object?>
+```
+
+> **Note (`Dynamic` vs `Object`):** `DataTypesEnum.Object` maps JS objects to `ExpandoObject` and JS arrays to `Dictionary<string, object?>`, whereas `DataTypesEnum.Dynamic` automatically maps JS arrays to `List<object?>`, JS objects to `Dictionary<string, object?>`, and primitives directly to native .NET types without strict type checks.
 
 ## ⚠️ Important — Declaring Output Variables in JavaScript
 Any JavaScript variable you expect to retrieve as an **output variable** must be declared with `var`.
