@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using ScriptTaskExecutor.Engine.DataTypes;
 using ScriptTaskExecutor.Engine.Models;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace ScriptTaskExecutor.Engine.Executors
@@ -20,6 +21,9 @@ namespace ScriptTaskExecutor.Engine.Executors
     public class JsScriptTaskExecutor(ILogger<JsScriptTaskExecutor> logger, ScriptTaskSettings settings) : IScriptTaskExecutor
     {
         private readonly ScriptTaskSettings _settings = settings;
+        private readonly ConcurrentDictionary<string, CachedLibrary> _libraryCache = new(StringComparer.OrdinalIgnoreCase);
+
+        private sealed record CachedLibrary(DateTime LastWriteTimeUtc, string Code);
 
         /// <summary>
         /// Executes the JavaScript script specified in <paramref name="context"/> and returns validated output variables.
@@ -80,7 +84,7 @@ namespace ScriptTaskExecutor.Engine.Executors
 
                     foreach (var fullPath in validatedPaths)
                     {
-                        var libCode = await File.ReadAllTextAsync(fullPath, cancellationToken);
+                        var libCode = await GetLibraryCodeAsync(fullPath, cancellationToken);
                         engine.Execute(libCode);
                     }
                 }
@@ -204,6 +208,22 @@ namespace ScriptTaskExecutor.Engine.Executors
             }
 
             return resolvedPaths;
+        }
+
+        /// <summary>
+        /// Returns cached library source code when the file timestamp is unchanged, otherwise reloads from disk.
+        /// </summary>
+        private async Task<string> GetLibraryCodeAsync(string fullPath, CancellationToken cancellationToken)
+        {
+            var lastWriteUtc = File.GetLastWriteTimeUtc(fullPath);
+            if (_libraryCache.TryGetValue(fullPath, out var cached) && cached.LastWriteTimeUtc == lastWriteUtc)
+            {
+                return cached.Code;
+            }
+
+            var code = await File.ReadAllTextAsync(fullPath, cancellationToken);
+            _libraryCache[fullPath] = new CachedLibrary(lastWriteUtc, code);
+            return code;
         }
 
         /// <summary>
