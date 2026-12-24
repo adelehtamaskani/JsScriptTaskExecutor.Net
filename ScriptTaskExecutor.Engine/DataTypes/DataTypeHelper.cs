@@ -72,7 +72,7 @@ namespace ScriptTaskExecutor.Engine.DataTypes
             [DataTypesEnum.List] = value => JsonSerializer.Deserialize<List<object>>(value),
             [DataTypesEnum.Dictionary] = value => JsonSerializer.Deserialize<Dictionary<string, object>>(value),
             [DataTypesEnum.Object] = value => JsonSerializer.Deserialize<object>(value),
-            [DataTypesEnum.Dynamic] = value => JsonSerializer.Deserialize<object>(value)
+            [DataTypesEnum.Dynamic] = ParseDynamicValue
         };
 
         /// <summary>
@@ -336,6 +336,22 @@ namespace ScriptTaskExecutor.Engine.DataTypes
                    type == typeof(short) || type == typeof(ushort) ||
                    type == typeof(int) || type == typeof(uint) ||
                    type == typeof(long) || type == typeof(ulong);
+        }
+
+        /// <summary>
+        /// Parses a string input for <see cref="DataTypesEnum.Dynamic"/> as JSON when valid,
+        /// falling back to the raw string literal for plain text inputs (such as MVC form values).
+        /// </summary>
+        private static object? ParseDynamicValue(string value)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<object>(value);
+            }
+            catch (JsonException)
+            {
+                return value;
+            }
         }
 
 

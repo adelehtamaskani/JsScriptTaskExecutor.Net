@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.ClearScript;
+using Microsoft.EntityFrameworkCore;
 using ScriptTaskExecutor.Engine.DataTypes;
 using ScriptTaskExecutor.Engine.Executors;
 using ScriptTaskExecutor.Engine.Models;
@@ -8,7 +9,12 @@ using ScriptTaskExecutor.Net.Models.Entities;
 
 namespace ScriptTaskExecutor.Net.Services.ScriptTasks
 {
-    public class ScriptTasksServices(IDatabaseContext _context, IScriptTaskExecutor _scriptTaskExecutor, ScriptTaskSettingsDto settings) : IScriptTasksServices
+    public class ScriptTasksServices(
+        IDatabaseContext _context,
+        IScriptTaskExecutor _scriptTaskExecutor,
+        ScriptTaskSettingsDto settings,
+        IHostEnvironment _environment,
+        ILogger<ScriptTasksServices> _logger) : IScriptTasksServices
     {
         private readonly string _libraryFolderPath = settings.LibrariesPath;
         public async Task<Result> Add(ScriptTaskDto scriptTaskDto)
@@ -124,10 +130,35 @@ namespace ScriptTaskExecutor.Net.Services.ScriptTasks
                     }).ToList(),
                 });
             }
-            catch
+            catch (OperationCanceledException ex)
             {
-                return Result<ScriptTaskOutputDto>.Fail($"An error occured on scriptTask execution", StatusCodes.Status500InternalServerError);
+                _logger.LogWarning(ex, "ScriptTask {ScriptTaskId} timed out or was canceled.", id);
+                return Result<ScriptTaskOutputDto>.Fail(ex.Message, StatusCodes.Status408RequestTimeout);
+            }
+            catch (ScriptEngineException ex)
+            {
+                _logger.LogWarning(ex, "JavaScript error during ScriptTask {ScriptTaskId} execution.", id);
+                return Result<ScriptTaskOutputDto>.Fail($"Script error: {ex.Message}", StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException or NotSupportedException or InvalidOperationException)
+            {
+                _logger.LogWarning(ex, "Invalid input or configuration for ScriptTask {ScriptTaskId}.", id);
+                return Result<ScriptTaskOutputDto>.Fail(ex.Message, StatusCodes.Status400BadRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error during ScriptTask {ScriptTaskId} execution.", id);
 
+                // Expose safe script validation messages (e.g. Type mismatch / OutputVariable) while hiding internal errors in production.
+                var isSafeScriptValidation =
+                    ex.Message.StartsWith("Type mismatch", StringComparison.Ordinal) ||
+                    ex.Message.StartsWith("OutputVariable", StringComparison.Ordinal);
+
+                var message = _environment.IsDevelopment() || isSafeScriptValidation
+                    ? ex.Message
+                    : "An error occurred during script task execution.";
+
+                return Result<ScriptTaskOutputDto>.Fail(message, StatusCodes.Status500InternalServerError);
             }
 
         }
