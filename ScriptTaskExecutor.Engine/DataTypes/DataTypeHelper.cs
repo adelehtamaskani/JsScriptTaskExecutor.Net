@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 namespace ScriptTaskExecutor.Engine.DataTypes
 {
     /// <summary>
@@ -15,6 +16,11 @@ namespace ScriptTaskExecutor.Engine.DataTypes
     /// </remarks>
     public static class DataTypeHelper
     {
+        private static readonly JsonSerializerOptions _jsonOptions = new()
+        {
+            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+        };
+
         private static readonly ConcurrentDictionary<DataTypesEnum, Type> _typeMappings = new()
         {
             [DataTypesEnum.Byte] = typeof(byte),
@@ -37,10 +43,10 @@ namespace ScriptTaskExecutor.Engine.DataTypes
 
         private static readonly ConcurrentDictionary<DataTypesEnum, Func<object, string?>> _serializers = new()
         {
-            [DataTypesEnum.List] = value => JsonSerializer.Serialize(value),
-            [DataTypesEnum.Dictionary] = value => JsonSerializer.Serialize(value),
-            [DataTypesEnum.Object] = value => JsonSerializer.Serialize(value),
-            [DataTypesEnum.Dynamic] = value => JsonSerializer.Serialize(value),
+            [DataTypesEnum.List] = value => JsonSerializer.Serialize(value, _jsonOptions),
+            [DataTypesEnum.Dictionary] = value => JsonSerializer.Serialize(value, _jsonOptions),
+            [DataTypesEnum.Object] = value => JsonSerializer.Serialize(value, _jsonOptions),
+            [DataTypesEnum.Dynamic] = value => JsonSerializer.Serialize(value, _jsonOptions),
             [DataTypesEnum.Datetime] = value => JsonSerializer.Serialize((DateTime)value),
             [DataTypesEnum.Datetimeoffset] = value => JsonSerializer.Serialize((DateTimeOffset)value),
             [DataTypesEnum.Float] = value => ((float)value).ToString(CultureInfo.InvariantCulture),

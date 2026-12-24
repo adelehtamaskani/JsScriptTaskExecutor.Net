@@ -368,6 +368,32 @@ namespace ScriptTaskExecutor.Net.Test
             }
         }
 
+        [Fact]
+        public async Task ExecuteScript_ShouldSerializeNaNWithoutThrowing_InDynamicMode()
+        {
+            var logger = new Mock<ILogger<JsScriptTaskExecutor>>();
+            var executor = new JsScriptTaskExecutor(logger.Object, new ScriptTaskSettings());
+
+            var context = new ScriptExecutionContext
+            {
+                Script = "var y = x + 1; y = y * 2;",
+                Inputs = new Dictionary<string, (DataTypesEnum Type, object? DefaultValue)>
+                {
+                    { "x", (DataTypesEnum.Dynamic, DataTypeHelper.ConvertToType("sara", DataTypesEnum.Dynamic)) },
+                },
+                Outputs = new Dictionary<string, DataTypesEnum>
+                {
+                    { "y", DataTypesEnum.Dynamic },
+                },
+                TimeoutMs = 1000,
+            };
+
+            var results = await executor.ExecuteScript(context);
+            var serialized = DataTypeHelper.SerializeValue(DataTypesEnum.Dynamic, results["y"]);
+
+            Assert.Equal("\"NaN\"", serialized);
+        }
+
         string FindSolutionRelativePath(string relativeToSolution)
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
