@@ -6,7 +6,7 @@
 	  
 	<!-- NuGet metadata -->
 	<PackageId>JsScriptTaskExecutor.Net</PackageId>
-	<Version>1.0.1</Version>
+	<Version>1.1.0</Version>
 	<!-- use SemVer: MAJOR.MINOR.PATCH -->
 	<Authors>Adeleh Tamaskani Zahedi</Authors>
 	<Company></Company>
