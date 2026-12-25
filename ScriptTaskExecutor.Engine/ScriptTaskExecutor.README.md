@@ -4,11 +4,22 @@ A .NET library powered by the **Microsoft ClearScript V8** engine to safely exec
 
 ## Features
 
-- Execute JavaScript using Microsoft ClearScript V8 engine
-- Strongly-typed input/output variable handling (primitives, objects, lists)
-- Inject reusable JavaScript libraries at runtime
-- Timeout control to prevent long-running or stuck scripts
-- Type-safe conversions between script and .NET types
+- Execute JavaScript using Microsoft ClearScript V8 engine (cross-platform: `win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`)
+- Strongly-typed input/output variable handling (primitives, objects, lists) **plus schema-less `Dynamic` mode** (`DataTypesEnum.Dynamic`, `DynamicInputs`, `DynamicOutputs`)
+- Inject reusable JavaScript libraries at runtime with **in-memory timestamp-invalidated caching**, path traversal guard, extension allowlist, and file size limits
+- Interrupt-based timeout & `CancellationToken` support (`V8ScriptEngine.Interrupt`) to immediately terminate infinite loops or canceled scripts
+- Configurable V8 heap and stack limits (`MaxHeapSizeMb`, `MaxYoungSpaceSizeMb`, `MaxStackUsageBytes`) to protect the host process from OOM and stack overflows
+- Safe range-checked numeric narrowing conversions and named floating-point JSON serialization (`NaN`, `Infinity`)
+
+## Security & Sandboxing
+
+`JsScriptTaskExecutor` enforces per-execution isolation boundaries inside the host process:
+
+- **Real Timeout & Cancellation:** Exceeding `TimeoutMs` or triggering a `CancellationToken` calls `V8ScriptEngine.Interrupt()` to abort runaway scripts immediately.
+- **Memory & Stack Limits:** `ScriptTaskSettings` configures `MaxHeapSizeMb` (default `64 MB`), `MaxYoungSpaceSizeMb` (default `16 MB`), and `MaxStackUsageBytes` (default `512 KB`).
+- **Library Path Traversal Guard & Caching:** Library paths are normalized with `Path.GetFullPath` and restricted to `LibrariesPath`, blocking `../` escapes and rooted paths. Validated library sources are cached in memory (`ConcurrentDictionary`) and automatically reloaded when `LastWriteTimeUtc` changes on disk.
+- **Fresh Isolate Per Execution:** Each execution uses a dedicated, disposed `V8ScriptEngine` with no default access to .NET types, filesystem, or network.
+- **Host Responsibility:** Per-request quotas and rate limiting (such as maximum scripts or library count per user) are left to the host application.
 
 ## Installation
 
@@ -31,8 +42,17 @@ using ScriptTaskExecutor.Engine;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure ScriptTaskExecutor with path to JS libraries
-builder.Services.AddScriptTaskExecutor(librariesPath: "path/to/your/js/libraries");
+// REQUIRED for Console apps: register logging before adding the script executor
+builder.Services.AddLogging();
+
+// Configure ScriptTaskExecutor with path to JS libraries and optional sandbox settings
+builder.Services.AddScriptTaskExecutor(
+    librariesPath: "path/to/your/js/libraries",
+    configureSettings: settings =>
+    {
+        settings.MaxHeapSizeMb = 64;
+        settings.MaxStackUsageBytes = 512 * 1024;
+    });
 
 var app = builder.Build();
 ```
@@ -77,6 +97,33 @@ public class ScriptService
     }
 }
 ```
+
+3. Schema-less (`Dynamic`) Usage Example
+
+Use `DynamicInputs` / `DynamicOutputs` (or `DataTypesEnum.Dynamic`) when variable schemas are not known ahead of time:
+
+```csharp
+var context = new ScriptExecutionContext
+{
+    Script = @"
+        var summary = { user: profile.name, total: items.reduce((a, b) => a + b, 0) };
+        var doubled = items.map(x => x * 2);
+    ",
+    DynamicInputs = new Dictionary<string, object?>
+    {
+        { "profile", new { name = "Alice" } },
+        { "items", new[] { 1, 2, 3 } }
+    },
+    DynamicOutputs = new List<string> { "summary", "doubled" },
+    TimeoutMs = 1000
+};
+
+var outputs = await _executor.ExecuteScript(context, cancellationToken);
+// outputs["summary"] -> Dictionary<string, object?>
+// outputs["doubled"] -> List<object?>
+```
+
+> **Note (`Dynamic` vs `Object`):** `DataTypesEnum.Object` maps JS objects to `ExpandoObject` and JS arrays to `Dictionary<string, object?>`, whereas `DataTypesEnum.Dynamic` automatically maps JS arrays to `List<object?>`, JS objects to `Dictionary<string, object?>`, and primitives directly to native .NET types without strict type checks.
 
 ## ⚠️ Important — Declaring Output Variables in JavaScript
 Any JavaScript variable you expect to retrieve as an **output variable** must be declared with `var`.
